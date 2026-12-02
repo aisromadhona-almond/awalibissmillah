@@ -3,15 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MIRROR LAB — 3D Mathematics Adventure</title>
+  <title>SHAPE LAB — 3D Mathematics Adventure (Bangun Datar)</title>
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-
-  <!-- JSXGraph CSS & JS -->
-  <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.8.0/distrib/jsxgraph.css" />
-  <script type="text/javascript" charset="UTF-8" src="https://cdn.jsdelivr.net/npm/jsxgraph@1.8.0/distrib/jsxgraphcore.js"></script>
 
   <!-- Three.js Import Map -->
   <script type="importmap">
@@ -181,7 +177,7 @@
       top: 74px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.9);
       padding: 6px 18px;
       border-radius: 30px;
       font-size: 0.85rem;
@@ -238,7 +234,7 @@
     }
 
     .dpad-btn {
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
       border: 2px solid var(--lavender-dark);
       border-radius: 12px;
       font-size: 1.1rem;
@@ -336,68 +332,89 @@
 
     .card h2 { margin-bottom: 12px; color: var(--text-main); }
 
-    .formula-table {
-      width: 100%;
-      border-collapse: collapse;
+    .shape-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
       margin-top: 14px;
     }
 
-    .formula-table th, .formula-table td {
-      border: 2px solid #EDF2F7;
-      padding: 12px;
-      text-align: center;
+    .shape-info-box {
+      background: var(--bg-cream);
+      border: 2px solid var(--sky);
+      border-radius: 16px;
+      padding: 16px;
     }
 
-    .formula-table th {
-      background: var(--sky);
-      font-family: 'Fredoka', sans-serif;
+    .shape-info-box h3 {
+      color: var(--lavender-dark);
+      margin-bottom: 6px;
     }
 
     /* Simulator Layout */
     .sim-grid {
       display: grid;
-      grid-template-columns: 1fr 290px;
+      grid-template-columns: 1fr 300px;
       gap: 20px;
+      align-items: start;
     }
 
-    #jxgbox {
+    #shape-canvas {
       width: 100%;
-      height: 430px;
+      height: 380px;
       border: 3px solid var(--mint-dark);
       border-radius: var(--radius-md);
-      background: #FFFFFF;
+      background: #FAFCFF;
+      display: block;
     }
 
     .sim-controls {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
 
-    .mirror-option {
-      padding: 10px 14px;
-      border-radius: 12px;
+    .shape-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .shape-tab-btn {
+      padding: 8px 10px;
+      border-radius: 10px;
       border: 2px solid var(--lavender);
       background: var(--bg-cream);
       font-weight: 700;
       cursor: pointer;
-      text-align: left;
-      transition: 0.2s;
+      font-size: 0.85rem;
     }
 
-    .mirror-option.selected {
+    .shape-tab-btn.selected {
       background: var(--lavender);
       color: white;
       border-color: var(--lavender-dark);
     }
 
-    .coord-readout {
+    .slider-group {
+      background: var(--bg-cream);
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #E2E8F0;
+    }
+
+    .slider-group input[type="range"] {
+      width: 100%;
+      margin-top: 4px;
+      accent-color: var(--lavender-dark);
+    }
+
+    .result-readout {
       background: #F0FFF4;
       border: 2px solid var(--mint-dark);
       padding: 14px;
       border-radius: 12px;
       font-weight: 800;
-      margin-top: 6px;
     }
 
     /* Quiz & Inputs */
@@ -413,7 +430,7 @@
       padding: 8px 12px;
       border-radius: 10px;
       border: 2px solid var(--lavender-dark);
-      width: 90px;
+      width: 95px;
       font-weight: 700;
       text-align: center;
       margin: 0 4px;
@@ -451,7 +468,7 @@
       .world-hud-top { top: 115px; font-size: 0.75rem; }
       .page-container { padding-top: 135px; }
       .sim-grid { grid-template-columns: 1fr; }
-      #jxgbox { height: 340px; }
+      #shape-canvas { height: 300px; }
     }
   </style>
 </head>
@@ -459,15 +476,15 @@
 
   <!-- FLOATING NAVBAR -->
   <nav class="top-nav">
-    <div class="brand-title" onclick="switchView('world')">🔬 MIRROR LAB</div>
+    <div class="brand-title" onclick="switchView('world')">📐 SHAPE LAB</div>
     <div class="nav-links" id="nav-links">
       <button class="nav-btn active" data-target="world" onclick="switchView('world')">🌍 Dunia 3D</button>
-      <button class="nav-btn" data-target="introduction" onclick="switchView('introduction')">📖 Pengantar</button>
-      <button class="nav-btn" data-target="learning" onclick="switchView('learning')">📘 Materi</button>
-      <button class="nav-btn" data-target="simulator" onclick="switchView('simulator')">🪞 Simulator</button>
-      <button class="nav-btn" data-target="experiment" onclick="switchView('experiment')">🧪 Eksperimen</button>
+      <button class="nav-btn" data-target="introduction" onclick="switchView('introduction')">📖 Briefing</button>
+      <button class="nav-btn" data-target="learning" onclick="switchView('learning')">📘 Learning</button>
+      <button class="nav-btn" data-target="simulator" onclick="switchView('simulator')">📐 Simulator</button>
+      <button class="nav-btn" data-target="experiment" onclick="switchView('experiment')">🧪 Experiment</button>
       <button class="nav-btn" data-target="discovery" onclick="switchView('discovery')">🔍 Penemuan</button>
-      <button class="nav-btn" data-target="challenge" onclick="switchView('challenge')">🏆 Tantangan</button>
+      <button class="nav-btn" data-target="challenge" onclick="switchView('challenge')">🏆 Challenge</button>
       <button class="nav-btn" data-target="evaluation" onclick="switchView('evaluation')">📝 Evaluasi</button>
       <button class="nav-btn" data-target="progress" onclick="switchView('progress')">⭐ Progres</button>
     </div>
@@ -481,25 +498,25 @@
   <!-- WELCOME OVERLAY -->
   <div id="welcome-overlay" class="welcome-overlay">
     <div class="welcome-card">
-      <div style="font-size: 3rem; margin-bottom: 6px;">👩‍🔬🔬</div>
-      <h1 style="color: var(--lavender-dark); font-size: 2rem;">MIRROR LAB</h1>
-      <p style="font-weight: 700; color: var(--text-muted);">3D Mathematics Adventure — Refleksi</p>
+      <div style="font-size: 3rem; margin-bottom: 6px;">👩‍🔬📐</div>
+      <h1 style="color: var(--lavender-dark); font-size: 2rem;">SHAPE LAB</h1>
+      <p style="font-weight: 700; color: var(--text-muted);">3D Mathematics Adventure — Bangun Datar</p>
       <p style="margin-top: 12px; font-size: 0.92rem;">
-        Kendalikan ilmuwan cilikmu menjelajahi kampus laboratorium pastel 3D, masuk ke setiap gedung riset, dan kuasai konsep pencerminan!
+        Jelajahi kampus 3D pastel dan masuki <b>6 gedung riset</b> (Briefing, Learning, Simulator, Experiment, Penemuan, & Challenge) untuk menguasai keliling dan luas bangun datar!
       </p>
       <input type="text" id="player-name-input" class="input-box" placeholder="Masukkan nama ilmuwanmu..." maxlength="18" />
       <button id="start-btn" class="btn-3d btn-mint" style="width: 100%; font-size: 1.05rem;">
-        🚀 Masuk ke Kampus Lab
+        🚀 Mulai Petualangan
       </button>
     </div>
   </div>
 
   <!-- ==========================================
-       1. DUNIA 3D INTERAKTIF (THREE.JS)
+       1. DUNIA 3D INTERAKTIF (THREE.JS - 6 PINTU)
   =========================================== -->
   <section id="view-world" class="view-section active">
     <div class="world-hud-top">
-      🎮 Gerak: <b>W A S D</b> / <b>Panah</b> • Lari: <b>Shift</b> • Putar Kamera: <b>Geser Mouse</b> • Masuk Gedung: <b>E</b>
+      🎮 Gerak: <b>W A S D</b> / <b>Panah</b> • Lari: <b>Shift</b> • Putar Kamera: <b>Geser Mouse</b> • Masuk Pintu: <b>E</b>
     </div>
 
     <canvas id="world-canvas"></canvas>
@@ -528,30 +545,28 @@
   </section>
 
   <!-- ==========================================
-       2. PENGANTAR (INTRODUCTION)
+       2. BRIEFING / PENGANTAR (GEDUNG 1)
   =========================================== -->
   <section id="view-introduction" class="view-section">
     <div class="page-container">
       <div class="zone-header sky">
         <div>
-          <h1>📖 Welcome Plaza — Pengantar Misi</h1>
-          <p>Memahami fenomena pencerminan dalam kehidupan sehari-hari dan matematika.</p>
+          <h1>📖 Welcome Briefing — Mengenal Bangun Datar</h1>
+          <p>Memahami konsep keliling dan luas bangun datar di sekitar kita.</p>
         </div>
         <button class="btn-3d" onclick="switchView('world')">🌍 Kembali ke Dunia 3D</button>
       </div>
 
       <div class="card">
-        <h2>Selamat Datang di MIRROR LAB!</h2>
+        <h2>Selamat Datang di SHAPE LAB!</h2>
         <p>
-          Pernahkah kamu memperhatikan pantulan wajahmu di cermin datar, atau bayangan pepohonan di permukaan air danau yang tenang? 
-          Jarakmu ke permukaan cermin selalu sama persis dengan jarak bayanganmu di dalam cermin.
+          Coba perhatikan benda-benda di sekitarmu: ubin lantai berbentuk <b>persegi</b>, papan tulis berbentuk <b>persegi panjang</b>, rambu lalu lintas berbentuk <b>segitiga</b>, hingga roda sepeda berbentuk <b>lingkaran</b>. Semuanya adalah <b>Bangun Datar</b>!
         </p>
         <div style="background: #F0F4FF; border-left: 5px solid var(--lavender-dark); padding: 16px; border-radius: 12px; margin: 16px 0;">
-          <strong>🎯 Misi Utama Penelitianmu:</strong>
+          <strong>🎯 Dua Konsep Utama yang Akan Kita Pelajari:</strong>
           <ul style="padding-left: 20px; margin-top: 6px;">
-            <li>Menjelajahi 6 gedung riset di kampus MIRROR LAB.</li>
-            <li>Mengamati perubahan koordinat titik $(x, y)$ saat dicerminkan pada berbagai sumbu.</li>
-            <li>Menemukan rumus umum refleksi dan menyelesaikan tantangan di Challenge Arena.</li>
+            <li><b>Keliling (K):</b> Jumlah panjang seluruh sisi yang mengelilingi bangun datar (seperti memasang pagar di sekeliling taman).</li>
+            <li><b>Luas (L):</b> Besarnya daerah di bagian dalam bangun datar (seperti menghitung banyak ubin yang menutupi lantai).</li>
           </ul>
         </div>
         <button class="btn-3d btn-sky" onclick="switchView('learning')">Lanjut ke Learning Center ➡️</button>
@@ -560,100 +575,90 @@
   </section>
 
   <!-- ==========================================
-       3. MATERI (LEARNING CENTER)
+       3. LEARNING CENTER (GEDUNG 2)
   =========================================== -->
   <section id="view-learning" class="view-section">
     <div class="page-container">
       <div class="zone-header sky">
         <div>
-          <h1>📘 Learning Center — Konsep Refleksi</h1>
-          <p>Sifat dasar dan aturan transformasi refleksi pada bidang Kartesius.</p>
+          <h1>📘 Learning Center — Sifat & Rumus Bangun Datar</h1>
+          <p>Pelajari ciri-ciri serta rumus keliling dan luas bangun datar populer.</p>
         </div>
         <button class="btn-3d" onclick="switchView('world')">🌍 Kembali ke Dunia 3D</button>
       </div>
 
       <div class="card">
-        <h2>Sifat-Sifat Pencerminan (Refleksi)</h2>
-        <ul style="padding-left: 20px; margin-bottom: 16px;">
-          <li><strong>Kongruen:</strong> Bangun hasil pencerminan memiliki bentuk dan ukuran yang sama persis dengan bangun aslinya.</li>
-          <li><strong>Jarak Sama:</strong> Jarak setiap titik pada bangun asal ke garis cermin sama dengan jarak titik bayangannya ke garis cermin.</li>
-          <li><strong>Tegak Lurus:</strong> Garis hubung antara titik asal $A$ dan bayangannya $A'$ selalu tegak lurus terhadap sumbu cermin.</li>
-        </ul>
-
-        <h3>Ringkasan Rumus Koordinat Refleksi</h3>
-        <table class="formula-table">
-          <thead>
-            <tr>
-              <th>Cermin / Sumbu Refleksi</th>
-              <th>Titik Asal</th>
-              <th>Koordinat Bayangan</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Sumbu-X</td>
-              <td>$(x, y)$</td>
-              <td><strong>$(x, -y)$</strong></td>
-            </tr>
-            <tr>
-              <td>Sumbu-Y</td>
-              <td>$(x, y)$</td>
-              <td><strong>$(-x, y)$</strong></td>
-            </tr>
-            <tr>
-              <td>Titik Asal $O(0,0)$</td>
-              <td>$(x, y)$</td>
-              <td><strong>$(-x, -y)$</strong></td>
-            </tr>
-            <tr>
-              <td>Garis $y = x$</td>
-              <td>$(x, y)$</td>
-              <td><strong>$(y, x)$</strong></td>
-            </tr>
-            <tr>
-              <td>Garis $y = -x$</td>
-              <td>$(x, y)$</td>
-              <td><strong>$(-y, -x)$</strong></td>
-            </tr>
-          </tbody>
-        </table>
+        <h2>Katalog Bangun Datar</h2>
+        <div class="shape-cards-grid">
+          <div class="shape-info-box">
+            <h3>🟥 Persegi</h3>
+            <p>Memiliki 4 sisi sama panjang ($s$) dan 4 sudut siku-siku.</p>
+            <p style="margin-top: 8px;">• Keliling = $4 \times s$<br>• Luas = $s \times s$</p>
+          </div>
+          <div class="shape-info-box">
+            <h3>🟦 Persegi Panjang</h3>
+            <p>Memiliki 2 pasang sisi sejajar sama panjang: panjang ($p$) dan lebar ($l$).</p>
+            <p style="margin-top: 8px;">• Keliling = $2 \times (p + l)$<br>• Luas = $p \times l$</p>
+          </div>
+          <div class="shape-info-box">
+            <h3>🔺 Segitiga</h3>
+            <p>Memiliki 3 sisi dan 3 sudut dengan alas ($a$) dan tinggi ($t$).</p>
+            <p style="margin-top: 8px;">• Keliling = $s_1 + s_2 + s_3$<br>• Luas = $\frac{1}{2} \times a \times t$</p>
+          </div>
+          <div class="shape-info-box">
+            <h3>🟨 Jajar Genjang</h3>
+            <p>Sisi berhadapan sejajar & sama panjang, memiliki alas ($a$) dan tinggi ($t$).</p>
+            <p style="margin-top: 8px;">• Keliling = $2 \times (a + b)$<br>• Luas = $a \times t$</p>
+          </div>
+        </div>
         <br />
-        <button class="btn-3d btn-mint" onclick="switchView('simulator')">Uji Coba di Mirror Simulator ➡️</button>
+        <button class="btn-3d btn-mint" onclick="switchView('simulator')">Coba di Shape Simulator ➡️</button>
       </div>
     </div>
   </section>
 
   <!-- ==========================================
-       4. SIMULATOR (JSXGRAPH INTERAKTIF)
+       4. SHAPE SIMULATOR INTERAKTIF (GEDUNG 3)
   =========================================== -->
   <section id="view-simulator" class="view-section">
     <div class="page-container">
       <div class="zone-header mint">
         <div>
-          <h1>🪞 Mirror Simulator</h1>
-          <p>Geser titik <b>A</b> pada bidang koordinat dan pilih jenis cermin untuk melihat bayangannya!</p>
+          <h1>📐 Shape Simulator — Lab Ukur Interaktif</h1>
+          <p>Pilih bangun datar dan geser ukuran sisi/alas/tingginya untuk melihat perubahan visual, luas, dan keliling secara langsung!</p>
         </div>
         <button class="btn-3d" onclick="switchView('world')">🌍 Kembali ke Dunia 3D</button>
       </div>
 
       <div class="card">
         <div class="sim-grid">
-          <div id="jxgbox"></div>
-          <div class="sim-controls">
-            <h3>Pilih Garis Cermin:</h3>
-            <button class="mirror-option selected" data-mode="x" onclick="setMirrorMode('x', this)">📏 Sumbu-X (y = 0)</button>
-            <button class="mirror-option" data-mode="y" onclick="setMirrorMode('y', this)">📐 Sumbu-Y (x = 0)</button>
-            <button class="mirror-option" data-mode="origin" onclick="setMirrorMode('origin', this)">🎯 Titik Asal O(0,0)</button>
-            <button class="mirror-option" data-mode="yx" onclick="setMirrorMode('yx', this)">↗️ Garis y = x</button>
-            <button class="mirror-option" data-mode="ynx" onclick="setMirrorMode('ynx', this)">↘️ Garis y = -x</button>
+          <canvas id="shape-canvas" width="600" height="380"></canvas>
 
-            <div class="coord-readout">
-              <div style="color: #2B6CB0;">🔵 Titik Asal A: <span id="coord-a">(3, 2)</span></div>
-              <div style="color: #D53F8C; margin-top: 6px;">🔴 Bayangan A': <span id="coord-a-prime">(3, -2)</span></div>
+          <div class="sim-controls">
+            <h3>1. Pilih Bangun Datar:</h3>
+            <div class="shape-tabs">
+              <button class="shape-tab-btn selected" onclick="selectSimShape('square', this)">🟥 Persegi</button>
+              <button class="shape-tab-btn" onclick="selectSimShape('rect', this)">🟦 Persegi Panjang</button>
+              <button class="shape-tab-btn" onclick="selectSimShape('triangle', this)">🔺 Segitiga</button>
+              <button class="shape-tab-btn" onclick="selectSimShape('parallelogram', this)">🟨 Jajar Genjang</button>
             </div>
-            <p style="font-size: 0.85rem; color: var(--text-muted);">
-              *Tips: Tarik titik biru <b>A</b> langsung di grafik menggunakan mouse atau sentuhan jari!
-            </p>
+
+            <h3>2. Atur Ukuran (cm):</h3>
+            <div class="slider-group">
+              <label id="label-param1">Panjang Sisi (s): <b>6 cm</b></label>
+              <input type="range" id="slider-param1" min="2" max="12" value="6" oninput="updateShapeSim()" />
+            </div>
+
+            <div class="slider-group" id="group-param2" style="display: none;">
+              <label id="label-param2">Lebar (l): <b>4 cm</b></label>
+              <input type="range" id="slider-param2" min="2" max="10" value="4" oninput="updateShapeSim()" />
+            </div>
+
+            <div class="result-readout">
+              <div style="color: #2B6CB0;">📏 Keliling: <span id="sim-perim">24 cm</span></div>
+              <div style="color: #2F855A; margin-top: 6px;">🟩 Luas: <span id="sim-area">36 cm²</span></div>
+              <div id="sim-formula" style="font-size: 0.82rem; color: var(--text-muted); margin-top: 6px;">Rumus: L = 6 × 6 = 36</div>
+            </div>
           </div>
         </div>
       </div>
@@ -661,35 +666,35 @@
   </section>
 
   <!-- ==========================================
-       5. EKSPERIMEN (EXPERIMENT LAB)
+       5. EXPERIMENT LAB (GEDUNG 4)
   =========================================== -->
   <section id="view-experiment" class="view-section">
     <div class="page-container">
       <div class="zone-header mint">
         <div>
-          <h1>🧪 Experiment Lab</h1>
-          <p>Catat hasil pengamatanmu setelah mencoba berbagai koordinat di simulator.</p>
+          <h1>🧪 Experiment Lab — Uji Coba Luas & Keliling</h1>
+          <p>Gunakan bantuan Shape Simulator untuk mengisi jurnal percobaan berikut!</p>
         </div>
         <button class="btn-3d" onclick="switchView('world')">🌍 Kembali ke Dunia 3D</button>
       </div>
 
       <div class="card">
-        <h2>Jurnal Eksperimen Koordinat</h2>
-        <p>Lengkapi tabel hasil pencerminan titik $P(4, -3)$ berikut untuk mendapatkan +30 XP!</p>
+        <h2>Jurnal Eksperimen Bangun Datar</h2>
+        <p>Hitung hasil pengukuran berikut untuk mendapatkan +30 XP:</p>
 
         <div class="quiz-item">
-          <p>1. Titik $P(4, -3)$ dicerminkan terhadap <b>Sumbu-X</b> menghasilkan $P'$ = 
-            (<input type="number" id="exp1-x" class="quiz-input" placeholder="x">, <input type="number" id="exp1-y" class="quiz-input" placeholder="y">)
+          <p>1. Sebuah <b>Persegi</b> memiliki panjang sisi $s = 7\text{ cm}$.<br>
+            Keliling = <input type="number" id="exp1-k" class="quiz-input" placeholder="cm"> cm, dan Luas = <input type="number" id="exp1-l" class="quiz-input" placeholder="cm²"> cm²
           </p>
         </div>
         <div class="quiz-item">
-          <p>2. Titik $P(4, -3)$ dicerminkan terhadap <b>Sumbu-Y</b> menghasilkan $P'$ = 
-            (<input type="number" id="exp2-x" class="quiz-input" placeholder="x">, <input type="number" id="exp2-y" class="quiz-input" placeholder="y">)
+          <p>2. Sebuah <b>Persegi Panjang</b> memiliki panjang $p = 8\text{ cm}$ dan lebar $l = 5\text{ cm}$.<br>
+            Keliling = <input type="number" id="exp2-k" class="quiz-input" placeholder="cm"> cm, dan Luas = <input type="number" id="exp2-l" class="quiz-input" placeholder="cm²"> cm²
           </p>
         </div>
         <div class="quiz-item">
-          <p>3. Titik $P(4, -3)$ dicerminkan terhadap <b>Garis $y = x$</b> menghasilkan $P'$ = 
-            (<input type="number" id="exp3-x" class="quiz-input" placeholder="x">, <input type="number" id="exp3-y" class="quiz-input" placeholder="y">)
+          <p>3. Sebuah <b>Segitiga</b> memiliki alas $a = 10\text{ cm}$ dan tinggi $t = 6\text{ cm}$.<br>
+            Luas segitiga tersebut adalah = <input type="number" id="exp3-l" class="quiz-input" placeholder="cm²"> cm²
           </p>
         </div>
 
@@ -700,39 +705,39 @@
   </section>
 
   <!-- ==========================================
-       6. PENEMUAN (DISCOVERY HALL)
+       6. DISCOVERY HALL / PENEMUAN (GEDUNG 5)
   =========================================== -->
   <section id="view-discovery" class="view-section">
     <div class="page-container">
       <div class="zone-header">
         <div>
-          <h1>🔍 Discovery Hall</h1>
-          <p>Simpulkan pola umum transformasi refleksi dari eksperimenmu.</p>
+          <h1>🔍 Discovery Hall — Ruang Penemuan Pola</h1>
+          <p>Temukan hubungan antarbangun datar dari percobaanmu!</p>
         </div>
         <button class="btn-3d" onclick="switchView('world')">🌍 Kembali ke Dunia 3D</button>
       </div>
 
       <div class="card">
-        <h2>Penemuan Pola Rumus</h2>
-        <p>Pilih kesimpulan yang paling tepat berdasarkan pengamatanmu:</p>
+        <h2>Penemuan Konsep Geometri</h2>
+        <p>Pilih kesimpulan yang paling tepat berdasarkan eksplorasimu:</p>
 
         <div class="quiz-item">
-          <p><strong>Pola 1:</strong> Ketika sebuah titik $(x, y)$ dicerminkan terhadap <b>Sumbu-X</b>, nilai yang berubah tanda (menjadi lawannya) adalah...</p>
+          <p><strong>Penemuan 1:</strong> Jika sebuah persegi panjang dipotong secara diagonal menjadi dua bagian yang sama besar, maka terbentuk dua buah segitiga. Oleh karena itu, luas segitiga adalah...</p>
           <select id="disc-1" class="input-box" style="margin: 8px 0 0; text-align: left;">
             <option value="">-- Pilih Kesimpulan --</option>
-            <option value="x">Koordinat x menjadi -x, sedangkan y tetap</option>
-            <option value="y">Koordinat y menjadi -y, sedangkan x tetap</option>
-            <option value="both">Keduanya bertukar posisi</option>
+            <option value="double">Dua kali luas persegi panjang (2 × a × t)</option>
+            <option value="half">Setengah dari alas dikali tinggi (½ × a × t)</option>
+            <option value="same">Sama dengan kelilingnya</option>
           </select>
         </div>
 
         <div class="quiz-item">
-          <p><strong>Pola 2:</strong> Ketika sebuah titik $(x, y)$ dicerminkan terhadap <b>Garis $y = x$</b>, maka bayangannya menjadi...</p>
+          <p><strong>Penemuan 2:</strong> Jika panjang sisi sebuah persegi diperbesar menjadi <b>2 kali lipat</b> (misal dari 3 cm menjadi 6 cm), maka luasnya akan menjadi...</p>
           <select id="disc-2" class="input-box" style="margin: 8px 0 0; text-align: left;">
             <option value="">-- Pilih Kesimpulan --</option>
-            <option value="swap">(y, x) — posisi x dan y saling bertukar</option>
-            <option value="neg">(-x, -y) — keduanya menjadi negatif</option>
-            <option value="swapneg">(-y, -x) — bertukar posisi dan berubah tanda</option>
+            <option value="2x">2 kali lipat lebih besar</option>
+            <option value="4x">4 kali lipat lebih besar (karena 2 × 2 = 4)</option>
+            <option value="tetap">Tetap sama</option>
           </select>
         </div>
 
@@ -743,28 +748,31 @@
   </section>
 
   <!-- ==========================================
-       7. TANTANGAN (CHALLENGE ARENA)
+       7. CHALLENGE ARENA (GEDUNG 6)
   =========================================== -->
   <section id="view-challenge" class="view-section">
     <div class="page-container">
       <div class="zone-header peach">
         <div>
-          <h1>🏆 Challenge Arena</h1>
-          <p>Selesaikan teka-teki koordinat rahasia untuk meraih lencana!</p>
+          <h1>🏆 Challenge Arena — Tantangan Arsitek Lab</h1>
+          <p>Selesaikan misi studi kasus bangun datar untuk meraih +50 XP!</p>
         </div>
         <button class="btn-3d" onclick="switchView('world')">🌍 Kembali ke Dunia 3D</button>
       </div>
 
       <div class="card">
-        <h2>Tantangan Refleksi Beruntun</h2>
+        <h2>Misi Taman Riset Bentuk L</h2>
         <p>
-          Sebuah drone penelitian berada di titik $D(-2, 5)$. Pertama, drone tersebut dicerminkan terhadap <b>Sumbu-Y</b> menjadi $D'$. 
-          Selanjutnya, $D'$ dicerminkan lagi terhadap <b>Garis $y = -x$</b> menjadi $D''$.
+          Kampus SHAPE LAB ingin memasang rumput sintetis pada sebuah taman gabungan yang terdiri dari:
         </p>
+        <ul style="padding-left: 20px; margin: 10px 0;">
+          <li>Sebuah <b>Persegi</b> dengan panjang sisi $6\text{ meter}$.</li>
+          <li>Sebuah <b>Persegi Panjang</b> dengan panjang $10\text{ meter}$ dan lebar $4\text{ meter}$.</li>
+        </ul>
         <div class="quiz-item" style="margin-top: 14px;">
-          <p>Di manakah koordinat akhir $D''$?</p>
+          <p>Berapakah <b>total luas</b> seluruh taman gabungan tersebut?</p>
           <p style="margin-top: 8px;">
-            $D''$ = (<input type="number" id="chal-x" class="quiz-input" placeholder="x">, <input type="number" id="chal-y" class="quiz-input" placeholder="y">)
+            Total Luas = <input type="number" id="chal-ans" class="quiz-input" placeholder="m²"> $\text{m}^2$
           </p>
         </div>
         <button class="btn-3d btn-peach" onclick="checkChallenge()">🎯 Kirim Jawaban Tantangan (+50 XP)</button>
@@ -774,45 +782,45 @@
   </section>
 
   <!-- ==========================================
-       8. EVALUASI (EVALUATION)
+       8. EVALUASI (MENU NAVIGASI ATAS)
   =========================================== -->
   <section id="view-evaluation" class="view-section">
     <div class="page-container">
       <div class="zone-header peach">
         <div>
-          <h1>📝 Evaluasi Akhir MIRROR LAB</h1>
-          <p>Uji penguasaan materi transformasi refleksi secara menyeluruh.</p>
+          <h1>📝 Evaluasi Akhir SHAPE LAB</h1>
+          <p>Uji pemahamanmu tentang sifat, keliling, dan luas bangun datar.</p>
         </div>
         <button class="btn-3d" onclick="switchView('world')">🌍 Kembali ke Dunia 3D</button>
       </div>
 
       <div class="card">
         <div class="quiz-item">
-          <p><strong>Soal 1:</strong> Bayangan titik $A(6, -1)$ jika dicerminkan terhadap sumbu-X adalah...</p>
-          <label><input type="radio" name="q1" value="a"> $(6, 1)$</label><br>
-          <label><input type="radio" name="q1" value="b"> $(-6, -1)$</label><br>
-          <label><input type="radio" name="q1" value="c"> $(-1, 6)$</label>
+          <p><strong>Soal 1:</strong> Keliling sebuah persegi yang memiliki panjang sisi $9\text{ cm}$ adalah...</p>
+          <label><input type="radio" name="q1" value="a"> $18\text{ cm}$</label><br>
+          <label><input type="radio" name="q1" value="b"> $36\text{ cm}$</label><br>
+          <label><input type="radio" name="q1" value="c"> $81\text{ cm}$</label>
         </div>
 
         <div class="quiz-item">
-          <p><strong>Soal 2:</strong> Titik $B(-4, 7)$ dicerminkan terhadap titik asal $O(0,0)$. Koordinat bayangannya adalah...</p>
-          <label><input type="radio" name="q2" value="a"> $(4, 7)$</label><br>
-          <label><input type="radio" name="q2" value="b"> $(4, -7)$</label><br>
-          <label><input type="radio" name="q2" value="c"> $(-7, 4)$</label>
+          <p><strong>Soal 2:</strong> Sebuah persegi panjang memiliki luas $48\text{ cm}^2$. Jika panjangnya $8\text{ cm}$, maka lebarnya adalah...</p>
+          <label><input type="radio" name="q2" value="a"> $6\text{ cm}$</label><br>
+          <label><input type="radio" name="q2" value="b"> $8\text{ cm}$</label><br>
+          <label><input type="radio" name="q2" value="c"> $16\text{ cm}$</label>
         </div>
 
         <div class="quiz-item">
-          <p><strong>Soal 3:</strong> Jika bayangan titik $C(x, y)$ oleh pencerminan terhadap garis $y = x$ adalah $C'(-5, 2)$, maka koordinat titik asal $C$ adalah...</p>
-          <label><input type="radio" name="q3" value="a"> $(5, -2)$</label><br>
-          <label><input type="radio" name="q3" value="b"> $(2, -5)$</label><br>
-          <label><input type="radio" name="q3" value="c"> $(-2, 5)$</label>
+          <p><strong>Soal 3:</strong> Luas jajar genjang dengan alas $12\text{ cm}$ dan tinggi $5\text{ cm}$ adalah...</p>
+          <label><input type="radio" name="q3" value="a"> $17\text{ cm}^2$</label><br>
+          <label><input type="radio" name="q3" value="b"> $30\text{ cm}^2$</label><br>
+          <label><input type="radio" name="q3" value="c"> $60\text{ cm}^2$</label>
         </div>
 
         <div class="quiz-item">
-          <p><strong>Soal 4:</strong> Manakah sifat refleksi yang <b>TIDAK</b> benar?</p>
-          <label><input type="radio" name="q4" value="a"> Luas bangun bayangan sama dengan bangun asli</label><br>
-          <label><input type="radio" name="q4" value="b"> Jarak titik ke cermin sama dengan jarak bayangan ke cermin</label><br>
-          <label><input type="radio" name="q4" value="c"> Ukuran bangun bayangan menjadi dua kali lebih besar</label>
+          <p><strong>Soal 4:</strong> Keliling segitiga sama sisi dengan panjang sisi $11\text{ cm}$ adalah...</p>
+          <label><input type="radio" name="q4" value="a"> $22\text{ cm}$</label><br>
+          <label><input type="radio" name="q4" value="b"> $33\text{ cm}$</label><br>
+          <label><input type="radio" name="q4" value="c"> $44\text{ cm}$</label>
         </div>
 
         <button class="btn-3d btn-mint" onclick="submitEvaluation()">✅ Selesaikan Evaluasi</button>
@@ -822,14 +830,14 @@
   </section>
 
   <!-- ==========================================
-       9. PROGRES & LENCANA (PROGRESS CENTER)
+       9. PROGRES & LENCANA (MENU NAVIGASI ATAS)
   =========================================== -->
   <section id="view-progress" class="view-section">
     <div class="page-container">
       <div class="zone-header">
         <div>
           <h1>⭐ Progress Center</h1>
-          <p>Catatan eksplorasi, XP, nilai evaluasi, dan lencana ilmuwanmu.</p>
+          <p>Catatan eksplorasi gedung, XP, nilai evaluasi, dan lencana ilmuwanmu.</p>
         </div>
         <button class="btn-3d" onclick="switchView('world')">🌍 Kembali ke Dunia 3D</button>
       </div>
@@ -838,7 +846,7 @@
         <h2>Profil Peneliti</h2>
         <p id="prog-name">👩‍🔬 Nama: -</p>
         <p id="prog-xp">⚡ Total XP: 0 XP</p>
-        <p id="prog-rooms">🏛️ Gedung Dikunjungi: 0 / 8</p>
+        <p id="prog-rooms">🏛️ Gedung Lab Dimasuki: 0 / 6</p>
         <p id="prog-eval">📝 Nilai Evaluasi Tertinggi: Belum ada</p>
 
         <h3 style="margin-top: 20px;">Koleksi Lencana</h3>
@@ -846,16 +854,16 @@
           <div class="badge-card" id="badge-explorer">
             <div style="font-size: 2rem;">🧭</div>
             <strong>Penjelajah Kampus</strong>
-            <p style="font-size: 0.82rem;">Kunjungi minimal 4 ruangan lab</p>
+            <p style="font-size: 0.82rem;">Masuki semua 6 gedung riset</p>
           </div>
           <div class="badge-card" id="badge-scientist">
             <div style="font-size: 2rem;">🧪</div>
-            <strong>Analis Refleksi</strong>
+            <strong>Analis Geometri</strong>
             <p style="font-size: 0.82rem;">Selesaikan Eksperimen & Penemuan</p>
           </div>
           <div class="badge-card" id="badge-champion">
             <div style="font-size: 2rem;">🏆</div>
-            <strong>Master Cermin</strong>
+            <strong>Master Bangun Datar</strong>
             <p style="font-size: 0.82rem;">Taklukkan Tantangan & Evaluasi 100</p>
           </div>
         </div>
@@ -867,10 +875,12 @@
   </section>
 
   <!-- ==========================================
-       SCRIPT 1: STORAGE, NAVIGASI, JSXGRAPH & KUIS
+       SCRIPT 1: STORAGE, NAVIGASI, SIMULATOR BANGUN DATAR & KUIS
   =========================================== -->
   <script>
-    const STORAGE_KEY = 'mirror_lab_unified_v1';
+    const STORAGE_KEY = 'shape_lab_v1';
+    const SIX_BUILDINGS = ['introduction', 'learning', 'simulator', 'experiment', 'discovery', 'challenge'];
+
     let state = {
       playerName: '',
       xp: 0,
@@ -904,13 +914,14 @@
       document.getElementById('hud-player-name').textContent = `👩‍🔬 ${state.playerName || 'Ilmuwan'}`;
       document.getElementById('hud-xp').textContent = `⚡ ${state.xp} XP`;
 
-      // Update Progress Page
+      const visitedBuildingsCount = state.visited.filter(r => SIX_BUILDINGS.includes(r)).length;
+
       document.getElementById('prog-name').textContent = `👩‍🔬 Nama Ilmuwan: ${state.playerName || 'Belum diisi'}`;
       document.getElementById('prog-xp').textContent = `⚡ Total XP: ${state.xp} XP`;
-      document.getElementById('prog-rooms').textContent = `🏛️ Ruangan Dikunjungi: ${state.visited.length} / 8`;
+      document.getElementById('prog-rooms').textContent = `🏛️ Gedung Lab Dimasuki: ${visitedBuildingsCount} / 6`;
       document.getElementById('prog-eval').textContent = `📝 Nilai Evaluasi: ${state.evalScore !== null ? state.evalScore + ' / 100' : 'Belum dikerjakan'}`;
 
-      if (state.visited.length >= 4) document.getElementById('badge-explorer').classList.add('unlocked');
+      if (visitedBuildingsCount >= 6) document.getElementById('badge-explorer').classList.add('unlocked');
       if (state.completedTasks.includes('exp') && state.completedTasks.includes('disc')) {
         document.getElementById('badge-scientist').classList.add('unlocked');
       }
@@ -919,7 +930,6 @@
       }
     }
 
-    // Welcome Overlay Logic
     loadState();
     if (state.playerName) {
       document.getElementById('welcome-overlay').classList.add('hidden');
@@ -932,8 +942,6 @@
       document.getElementById('welcome-overlay').classList.add('hidden');
     });
 
-    // View Switcher
-    let jxgBoard = null;
     function switchView(viewName) {
       document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
       document.getElementById(`view-${viewName}`).classList.add('active');
@@ -948,170 +956,204 @@
       }
 
       if (viewName === 'simulator') {
-        setTimeout(initJSXGraph, 100);
+        updateShapeSim();
       }
       window.scrollTo(0, 0);
     }
 
-    // === JSXGRAPH SIMULATOR ===
-    let currentMirror = 'x';
-    let pointA = null;
-    let pointAPrime = null;
-    let mirrorLine = null;
-    let dashConnector = null;
+    // === SIMULATOR BANGUN DATAR INTERAKTIF (CANVAS 2D) ===
+    let currentShape = 'square';
 
-    function initJSXGraph() {
-      if (jxgBoard) {
-        jxgBoard.resizeContainer(document.getElementById('jxgbox').clientWidth, 430);
-        return;
-      }
-
-      jxgBoard = JXG.JSXGraph.initBoard('jxgbox', {
-        boundingbox: [-8, 8, 8, -8],
-        axis: true,
-        showCopyright: false,
-        showNavigation: true,
-        grid: true
-      });
-
-      pointA = jxgBoard.create('point', [3, 2], {
-        name: 'A',
-        size: 5,
-        fillColor: '#3182CE',
-        strokeColor: '#2B6CB0',
-        snapToGrid: true,
-        snapSizeX: 1,
-        snapSizeY: 1
-      });
-
-      mirrorLine = jxgBoard.create('line', [[-8, 0], [8, 0]], {
-        strokeColor: '#9D81F7',
-        strokeWidth: 3,
-        fixed: true
-      });
-
-      pointAPrime = jxgBoard.create('point', [
-        () => computeReflected(pointA.X(), pointA.Y())[0],
-        () => computeReflected(pointA.X(), pointA.Y())[1]
-      ], {
-        name: "A'",
-        size: 5,
-        fillColor: '#E53E3E',
-        strokeColor: '#C53030',
-        fixed: true
-      });
-
-      dashConnector = jxgBoard.create('segment', [pointA, pointAPrime], {
-        strokeColor: '#A0AEC0',
-        dash: 2,
-        strokeWidth: 2
-      });
-
-      pointA.on('drag', updateSimReadout);
-      updateSimReadout();
-    }
-
-    function computeReflected(x, y) {
-      x = Math.round(x);
-      y = Math.round(y);
-      switch (currentMirror) {
-        case 'x': return [x, -y];
-        case 'y': return [-x, y];
-        case 'origin': return [-x, -y];
-        case 'yx': return [y, x];
-        case 'ynx': return [-y, -x];
-        default: return [x, -y];
-      }
-    }
-
-    function setMirrorMode(mode, btnEl) {
-      currentMirror = mode;
-      document.querySelectorAll('.mirror-option').forEach(b => b.classList.remove('selected'));
+    function selectSimShape(shape, btnEl) {
+      currentShape = shape;
+      document.querySelectorAll('.shape-tab-btn').forEach(b => b.classList.remove('selected'));
       btnEl.classList.add('selected');
 
-      if (!jxgBoard) return;
-      if (mode === 'x') {
-        mirrorLine.point1.setPosition(JXG.COORDS_BY_USER, [-8, 0]);
-        mirrorLine.point2.setPosition(JXG.COORDS_BY_USER, [8, 0]);
-        mirrorLine.setAttribute({ visible: true });
-      } else if (mode === 'y') {
-        mirrorLine.point1.setPosition(JXG.COORDS_BY_USER, [0, -8]);
-        mirrorLine.point2.setPosition(JXG.COORDS_BY_USER, [0, 8]);
-        mirrorLine.setAttribute({ visible: true });
-      } else if (mode === 'yx') {
-        mirrorLine.point1.setPosition(JXG.COORDS_BY_USER, [-8, -8]);
-        mirrorLine.point2.setPosition(JXG.COORDS_BY_USER, [8, 8]);
-        mirrorLine.setAttribute({ visible: true });
-      } else if (mode === 'ynx') {
-        mirrorLine.point1.setPosition(JXG.COORDS_BY_USER, [-8, 8]);
-        mirrorLine.point2.setPosition(JXG.COORDS_BY_USER, [8, -8]);
-        mirrorLine.setAttribute({ visible: true });
-      } else if (mode === 'origin') {
-        mirrorLine.setAttribute({ visible: false });
-      }
-      jxgBoard.update();
-      updateSimReadout();
+      const group2 = document.getElementById('group-param2');
+      group2.style.display = shape === 'square' ? 'none' : 'block';
+      updateShapeSim();
     }
 
-    function updateSimReadout() {
-      if (!pointA) return;
-      const ax = Math.round(pointA.X());
-      const ay = Math.round(pointA.Y());
-      const [rx, ry] = computeReflected(ax, ay);
-      document.getElementById('coord-a').textContent = `(${ax}, ${ay})`;
-      document.getElementById('coord-a-prime').textContent = `(${rx}, ${ry})`;
+    function updateShapeSim() {
+      const p1 = Number(document.getElementById('slider-param1').value);
+      const p2 = Number(document.getElementById('slider-param2').value);
+
+      const lbl1 = document.getElementById('label-param1');
+      const lbl2 = document.getElementById('label-param2');
+      const perimEl = document.getElementById('sim-perim');
+      const areaEl = document.getElementById('sim-area');
+      const formulaEl = document.getElementById('sim-formula');
+
+      const canvas = document.getElementById('shape-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Gambar Grid Latar
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= canvas.width; x += 25) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+      }
+      for (let y = 0; y <= canvas.height; y += 25) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+      }
+
+      const scale = 24;
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+
+      ctx.lineWidth = 4;
+      ctx.font = 'bold 16px Nunito, sans-serif';
+      ctx.textAlign = 'center';
+
+      if (currentShape === 'square') {
+        lbl1.innerHTML = `Panjang Sisi (s): <b>${p1} cm</b>`;
+        const k = 4 * p1;
+        const l = p1 * p1;
+        perimEl.textContent = `${k} cm`;
+        areaEl.textContent = `${l} cm²`;
+        formulaEl.textContent = `Rumus: K = 4 × ${p1} = ${k} | L = ${p1} × ${p1} = ${l}`;
+
+        const w = p1 * scale;
+        ctx.fillStyle = 'rgba(200, 182, 255, 0.55)';
+        ctx.strokeStyle = '#9D81F7';
+        ctx.fillRect(cx - w / 2, cy - w / 2, w, w);
+        ctx.strokeRect(cx - w / 2, cy - w / 2, w, w);
+
+        ctx.fillStyle = '#2B2D42';
+        ctx.fillText(`s = ${p1} cm`, cx, cy + w / 2 + 22);
+      } else if (currentShape === 'rect') {
+        lbl1.innerHTML = `Panjang (p): <b>${p1} cm</b>`;
+        lbl2.innerHTML = `Lebar (l): <b>${p2} cm</b>`;
+        const k = 2 * (p1 + p2);
+        const l = p1 * p2;
+        perimEl.textContent = `${k} cm`;
+        areaEl.textContent = `${l} cm²`;
+        formulaEl.textContent = `Rumus: K = 2×(${p1}+${p2}) = ${k} | L = ${p1} × ${p2} = ${l}`;
+
+        const w = p1 * scale;
+        const h = p2 * scale;
+        ctx.fillStyle = 'rgba(189, 224, 254, 0.6)';
+        ctx.strokeStyle = '#63B3ED';
+        ctx.fillRect(cx - w / 2, cy - h / 2, w, h);
+        ctx.strokeRect(cx - w / 2, cy - h / 2, w, h);
+
+        ctx.fillStyle = '#2B2D42';
+        ctx.fillText(`p = ${p1} cm`, cx, cy + h / 2 + 22);
+        ctx.fillText(`l = ${p2} cm`, cx + w / 2 + 42, cy);
+      } else if (currentShape === 'triangle') {
+        lbl1.innerHTML = `Alas (a): <b>${p1} cm</b>`;
+        lbl2.innerHTML = `Tinggi (t): <b>${p2} cm</b>`;
+        const sisiMiring = Math.round(Math.hypot(p1 / 2, p2) * 10) / 10;
+        const k = Math.round((p1 + 2 * sisiMiring) * 10) / 10;
+        const l = 0.5 * p1 * p2;
+        perimEl.textContent = `± ${k} cm (Sama Kaki)`;
+        areaEl.textContent = `${l} cm²`;
+        formulaEl.textContent = `Rumus: L = ½ × ${p1} × ${p2} = ${l}`;
+
+        const w = p1 * scale;
+        const h = p2 * scale;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - h / 2);
+        ctx.lineTo(cx - w / 2, cy + h / 2);
+        ctx.lineTo(cx + w / 2, cy + h / 2);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(255, 200, 221, 0.6)';
+        ctx.strokeStyle = '#F687B3';
+        ctx.fill();
+        ctx.stroke();
+
+        // Garis Tinggi Putus-Putus
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - h / 2);
+        ctx.lineTo(cx, cy + h / 2);
+        ctx.strokeStyle = '#2B2D42';
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#2B2D42';
+        ctx.fillText(`a = ${p1} cm`, cx, cy + h / 2 + 22);
+        ctx.fillText(`t = ${p2} cm`, cx + 38, cy + 5);
+      } else if (currentShape === 'parallelogram') {
+        lbl1.innerHTML = `Alas (a): <b>${p1} cm</b>`;
+        lbl2.innerHTML = `Tinggi (t): <b>${p2} cm</b>`;
+        const skew = 45;
+        const sisiMiring = Math.round(Math.hypot(2, p2) * 10) / 10;
+        const k = Math.round(2 * (p1 + sisiMiring) * 10) / 10;
+        const l = p1 * p2;
+        perimEl.textContent = `± ${k} cm`;
+        areaEl.textContent = `${l} cm²`;
+        formulaEl.textContent = `Rumus: L = a × t = ${p1} × ${p2} = ${l}`;
+
+        const w = p1 * scale;
+        const h = p2 * scale;
+        ctx.beginPath();
+        ctx.moveTo(cx - w / 2 + skew, cy - h / 2);
+        ctx.lineTo(cx + w / 2 + skew, cy - h / 2);
+        ctx.lineTo(cx + w / 2 - skew, cy + h / 2);
+        ctx.lineTo(cx - w / 2 - skew, cy + h / 2);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(255, 214, 165, 0.65)';
+        ctx.strokeStyle = '#F6AD55';
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#2B2D42';
+        ctx.fillText(`a = ${p1} cm`, cx - 10, cy + h / 2 + 22);
+        ctx.fillText(`t = ${p2} cm`, cx, cy);
+      }
     }
 
     // === CHECKERS ===
     function checkExperiment() {
-      const ok1 = Number(document.getElementById('exp1-x').value) === 4 && Number(document.getElementById('exp1-y').value) === 3;
-      const ok2 = Number(document.getElementById('exp2-x').value) === -4 && Number(document.getElementById('exp2-y').value) === -3;
-      const ok3 = Number(document.getElementById('exp3-x').value) === -3 && Number(document.getElementById('exp3-y').value) === 4;
+      const ok1 = Number(document.getElementById('exp1-k').value) === 28 && Number(document.getElementById('exp1-l').value) === 49;
+      const ok2 = Number(document.getElementById('exp2-k').value) === 26 && Number(document.getElementById('exp2-l').value) === 40;
+      const ok3 = Number(document.getElementById('exp3-l').value) === 30;
       const fb = document.getElementById('exp-feedback');
 
       if (ok1 && ok2 && ok3) {
         const added = addXP(30, 'exp');
         fb.style.color = '#2F855A';
-        fb.textContent = added ? '🎉 Hebat! Semua hasil pengamatan tepat (+30 XP)!' : '✅ Semua hasil pengamatanmu sudah benar!';
+        fb.textContent = added ? '🎉 Hebat! Semua hasil pengukuran tepat (+30 XP)!' : '✅ Semua hasil pengamatanmu sudah benar!';
       } else {
         fb.style.color = '#C53030';
-        fb.textContent = '❌ Masih ada koordinat yang kurang tepat. Coba cek kembali di Mirror Simulator!';
+        fb.textContent = '❌ Masih ada perhitungan yang kurang tepat. Coba uji ukurannya di Shape Simulator!';
       }
     }
 
     function checkDiscovery() {
-      const d1 = document.getElementById('disc-1').value === 'y';
-      const d2 = document.getElementById('disc-2').value === 'swap';
+      const d1 = document.getElementById('disc-1').value === 'half';
+      const d2 = document.getElementById('disc-2').value === '4x';
       const fb = document.getElementById('disc-feedback');
 
       if (d1 && d2) {
         const added = addXP(30, 'disc');
         fb.style.color = '#2F855A';
-        fb.textContent = added ? '💡 Tepat sekali! Kamu berhasil menyimpulkan pola refleksi (+30 XP)!' : '✅ Kesimpulanmu sudah terkunci dengan benar!';
+        fb.textContent = added ? '💡 Tepat sekali! Kamu berhasil menyimpulkan konsep geometri (+30 XP)!' : '✅ Kesimpulanmu sudah terkunci dengan benar!';
       } else {
         fb.style.color = '#C53030';
-        fb.textContent = '❌ Belum tepat. Perhatikan kembali perubahan angka x dan y saat dicerminkan.';
+        fb.textContent = '❌ Belum tepat. Coba perhatikan kembali perbandingan luas bangun saat sisinya diubah.';
       }
     }
 
     function checkChallenge() {
-      // D(-2,5) -> Sumbu Y -> D'(2,5) -> Garis y=-x -> D''(-5,-2)
-      const cx = Number(document.getElementById('chal-x').value);
-      const cy = Number(document.getElementById('chal-y').value);
+      // Persegi 6x6 = 36, Persegi panjang 10x4 = 40 -> Total = 76
+      const ans = Number(document.getElementById('chal-ans').value);
       const fb = document.getElementById('chal-feedback');
 
-      if (cx === -5 && cy === -2) {
+      if (ans === 76) {
         const added = addXP(50, 'chal');
         fb.style.color = '#2F855A';
-        fb.textContent = added ? '🏆 Luar biasa! D(-2,5) -> D\'(2,5) -> D\'\'(-5,-2). Kamu meraih +50 XP!' : '🏆 Tantangan sudah kamu taklukkan!';
+        fb.textContent = added ? '🏆 Luar biasa! Luas Persegi (36) + Luas Persegi Panjang (40) = 76 m². Kamu meraih +50 XP!' : '🏆 Tantangan sudah kamu taklukkan!';
       } else {
         fb.style.color = '#C53030';
-        fb.textContent = '❌ Belum tepat! Petunjuk: Cerminkan D(-2,5) ke Sumbu-Y dulu, baru hasilnya dicerminkan ke garis y = -x.';
+        fb.textContent = '❌ Belum tepat! Hitung luas masing-masing bangun terlebih dahulu lalu jumlahkan.';
       }
     }
 
     function submitEvaluation() {
-      const answers = { q1: 'a', q2: 'b', q3: 'b', q4: 'c' };
+      const answers = { q1: 'b', q2: 'a', q3: 'c', q4: 'b' };
       let correct = 0;
       for (const [q, ans] of Object.entries(answers)) {
         const chosen = document.querySelector(`input[name="${q}"]:checked`);
@@ -1136,7 +1178,7 @@
   </script>
 
   <!-- ==========================================
-       SCRIPT 2: DUNIA 3D & KARAKTER CHIBI (THREE.JS)
+       SCRIPT 2: DUNIA 3D & 6 GEDUNG AKTIF (THREE.JS)
   =========================================== -->
   <script type="module">
     import * as THREE from 'three';
@@ -1173,14 +1215,14 @@
     scene.add(dirLight);
 
     // Lantai Kampus & Plaza
-    const groundGeo = new THREE.CylinderGeometry(36, 36, 1, 32);
-    const groundMat = new THREE.MeshLambertMaterial({ color: 0xCFF5E7 });
-    const ground = new THREE.Mesh(groundGeo, groundMat);
+    const ground = new THREE.Mesh(
+      new THREE.CylinderGeometry(36, 36, 1, 32),
+      new THREE.MeshLambertMaterial({ color: 0xCFF5E7 })
+    );
     ground.position.y = -0.5;
     ground.receiveShadow = true;
     scene.add(ground);
 
-    // Plaza Tengah (Lavender Cream)
     const plaza = new THREE.Mesh(
       new THREE.CylinderGeometry(8.5, 8.5, 0.12, 32),
       new THREE.MeshLambertMaterial({ color: 0xFDFBF7 })
@@ -1197,14 +1239,14 @@
     ring.position.y = 0.09;
     scene.add(ring);
 
-    // === BANGUNAN GEDUNG RISET ===
+    // === 6 GEDUNG RISET AKTIF (SEMUA BISA DIMASUKI LEWAT PINTU) ===
     const buildings = [
       { id: 'introduction', name: '📖 Welcome Briefing', x: 0, z: -16, color: 0xBDE0FE, roof: 0x7CC0FC },
-      { id: 'learning', name: '📘 Learning Center', x: -15, z: -9, color: 0xC8B6FF, roof: 0x9D81F7 },
-      { id: 'simulator', name: '🪞 Mirror Simulator', x: 15, z: -9, color: 0xB8F2E6, roof: 0x4FD1C5 },
-      { id: 'experiment', name: '🧪 Experiment Lab', x: -16, z: 8, color: 0xFFC8DD, roof: 0xF687B3 },
-      { id: 'discovery', name: '🔍 Discovery Hall', x: 16, z: 8, color: 0xFDE68A, roof: 0xF6AD55 },
-      { id: 'challenge', name: '🏆 Challenge Arena', x: 0, z: 17, color: 0xFFD6A5, roof: 0xED8936 }
+      { id: 'learning', name: '📘 Learning Center', x: -15, z: -8.5, color: 0xC8B6FF, roof: 0x9D81F7 },
+      { id: 'simulator', name: '📐 Shape Simulator', x: 15, z: -8.5, color: 0xB8F2E6, roof: 0x4FD1C5 },
+      { id: 'experiment', name: '🧪 Experiment Lab', x: -15, z: 8.5, color: 0xFFC8DD, roof: 0xF687B3 },
+      { id: 'discovery', name: '🔍 Discovery Hall', x: 15, z: 8.5, color: 0xFDE68A, roof: 0xF6AD55 },
+      { id: 'challenge', name: '🏆 Challenge Arena', x: 0, z: 16.5, color: 0xFFD6A5, roof: 0xED8936 }
     ];
 
     const doorZones = [];
@@ -1212,15 +1254,17 @@
     function createBuilding(b) {
       const group = new THREE.Group();
       group.position.set(b.x, 0, b.z);
-      group.lookAt(0, 0, 0);
+      // Arahkan bagian depan (+Z lokal) menghadap tepat ke titik pusat plaza (0,0,0)
+      const angleToCenter = Math.atan2(-b.x, -b.z);
+      group.rotation.y = angleToCenter;
 
       // Jalan setapak dari plaza ke gedung
       const dist = Math.hypot(b.x, b.z);
       const path = new THREE.Mesh(
-        new THREE.BoxGeometry(2.4, 0.06, dist - 6),
+        new THREE.BoxGeometry(2.4, 0.06, dist - 5.5),
         new THREE.MeshLambertMaterial({ color: 0xFFFDF9 })
       );
-      path.position.set(0, 0.03, (dist - 6) / 2);
+      path.position.set(0, 0.03, (dist - 5.5) / 2);
       path.receiveShadow = true;
       group.add(path);
 
@@ -1252,15 +1296,16 @@
       door.position.set(0, 1.1, 2.4);
       group.add(door);
 
-      // Keset Portal Interaksi
+      // Keset Portal Interaksi (berada 3.6 satuan di depan pusat gedung ke arah plaza)
+      const padOffset = 3.6;
       const pad = new THREE.Mesh(
-        new THREE.CylinderGeometry(1.3, 1.3, 0.1, 20),
+        new THREE.CylinderGeometry(1.4, 1.4, 0.12, 24),
         new THREE.MeshBasicMaterial({ color: b.roof })
       );
-      pad.position.set(0, 0.06, 3.5);
+      pad.position.set(0, 0.06, padOffset);
       group.add(pad);
 
-      // Papan Nama Gedung (Canvas Texture)
+      // Papan Nama Gedung
       const labelCanvas = document.createElement('canvas');
       labelCanvas.width = 512;
       labelCanvas.height = 128;
@@ -1284,9 +1329,14 @@
 
       scene.add(group);
 
-      // Hitung posisi dunia keset pintu
-      const worldPadPos = new THREE.Vector3(0, 0, 3.5).applyMatrix4(group.matrixWorld);
-      doorZones.push({ id: b.id, name: b.name, pos: worldPadPos });
+      // Hitung koordinat dunia keset pintu secara eksak (bebas bug matrixWorld!)
+      const worldPadX = b.x + Math.sin(angleToCenter) * padOffset;
+      const worldPadZ = b.z + Math.cos(angleToCenter) * padOffset;
+      doorZones.push({
+        id: b.id,
+        name: b.name,
+        pos: new THREE.Vector3(worldPadX, 0, worldPadZ)
+      });
     }
 
     buildings.forEach(createBuilding);
@@ -1313,12 +1363,11 @@
       scene.add(tree);
     }
 
-    [[-7, -14], [7, -14], [-17, -1], [17, -1], [-9, 14], [9, 14], [-11, -3], [11, 3]].forEach(([x, z]) => addTree(x, z));
+    [[-8, -14], [8, -14], [-18, 0], [18, 0], [-8, 14], [8, 14], [-10, -2], [10, 2]].forEach(([x, z]) => addTree(x, z));
 
     // === KARAKTER ILMUWAN PEREMPUAN CHIBI 3D ===
     const scientist = new THREE.Group();
 
-    // Jas Lab Putih
     const coat = new THREE.Mesh(
       new THREE.CylinderGeometry(0.42, 0.58, 1.05, 16),
       new THREE.MeshLambertMaterial({ color: 0xFFFFFF })
@@ -1327,7 +1376,6 @@
     coat.castShadow = true;
     scientist.add(coat);
 
-    // Kepala Chibi
     const head = new THREE.Mesh(
       new THREE.SphereGeometry(0.55, 20, 20),
       new THREE.MeshLambertMaterial({ color: 0xFFE5D9 })
@@ -1336,7 +1384,6 @@
     head.castShadow = true;
     scientist.add(head);
 
-    // Rambut & Kuncir Dua (Twintails Lavender)
     const hairMat = new THREE.MeshLambertMaterial({ color: 0x7F5AF0 });
     const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.58, 20, 20, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
     hairCap.position.y = 1.78;
@@ -1349,7 +1396,6 @@
     bunR.position.set(0.56, 1.9, -0.1);
     scientist.add(bunL, bunR);
 
-    // Kacamata Ilmuwan (Goggles)
     const goggleMat = new THREE.MeshLambertMaterial({ color: 0x4FD1C5 });
     const goggleL = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.04, 8, 16), goggleMat);
     goggleL.position.set(-0.2, 1.78, 0.52);
@@ -1357,7 +1403,6 @@
     goggleR.position.set(0.2, 1.78, 0.52);
     scientist.add(goggleL, goggleR);
 
-    // Kaki & Sepatu Pastel
     const legGeo = new THREE.CapsuleGeometry(0.13, 0.28, 4, 8);
     const shoeMat = new THREE.MeshLambertMaterial({ color: 0xF687B3 });
     const legL = new THREE.Mesh(legGeo, shoeMat);
@@ -1383,7 +1428,6 @@
       keys[k] = state;
     };
 
-    // Putar kamera dengan drag mouse
     let camYaw = 0;
     let isDragging = false;
     let prevMouseX = 0;
@@ -1399,7 +1443,6 @@
       prevMouseX = e.clientX;
     });
 
-    // Interaksi Pintu
     let activeZone = null;
     const promptEl = document.getElementById('interact-prompt');
     const promptText = document.getElementById('prompt-text');
@@ -1412,14 +1455,12 @@
     };
     promptBtn.addEventListener('click', window.triggerInteract);
 
-    // Animation Loop
     const clock = new THREE.Clock();
     function animate() {
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
 
-      // Hanya update gerak saat di view dunia 3D
       if (document.getElementById('view-world').classList.contains('active')) {
         let moveZ = 0;
         let moveX = 0;
@@ -1436,17 +1477,13 @@
           scientist.position.x += Math.sin(inputAngle) * speed * dt;
           scientist.position.z += Math.cos(inputAngle) * speed * dt;
 
-          // Batasi area kampus
           const distFromCenter = Math.hypot(scientist.position.x, scientist.position.z);
           if (distFromCenter > 28) {
             scientist.position.multiplyScalar(28 / distFromCenter);
           }
 
-          // Rotasi halus karakter ke arah jalan
-          const targetRot = inputAngle;
-          scientist.rotation.y = targetRot;
+          scientist.rotation.y = inputAngle;
 
-          // Animasi langkah kaki & memantul lucu
           const swing = Math.sin(elapsed * (keys['shift'] ? 16 : 11)) * 0.45;
           legL.rotation.x = swing;
           legR.rotation.x = -swing;
@@ -1455,14 +1492,13 @@
         } else {
           legL.rotation.x = 0;
           legR.rotation.x = 0;
-          // Animasi bernapas saat diam (Idle)
           head.position.y = 1.75 + Math.sin(elapsed * 3) * 0.03;
         }
 
-        // Cek jarak ke pintu gedung
+        // Cek jarak ke semua 6 pintu gedung
         activeZone = null;
         for (const z of doorZones) {
-          if (scientist.position.distanceTo(z.pos) < 2.3) {
+          if (scientist.position.distanceTo(z.pos) < 2.6) {
             activeZone = z;
             break;
           }
