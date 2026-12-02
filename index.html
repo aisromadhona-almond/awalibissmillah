@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MIRROR LAB — 3D Mathematics Adventure</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- JSXGraph CSS & JS -->
+  <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.8.0/distrib/jsxgraph.css" />
+  <script type="text/javascript" charset="UTF-8" src="https://cdn.jsdelivr.net/npm/jsxgraph@1.8.0/distrib/jsxgraphcore.js"></script>
+
+  <!-- Three.js Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-cream: #FDFBF7;
+      --lavender: #C8B6FF;
+      --lavender-dark: #9D81F7;
+      --mint: #B8F2E6;
+      --mint-dark: #4FD1C5;
+      --sky: #BDE0FE;
+      --sky-dark: #63B3ED;
+      --peach: #FFD6A5;
+      --peach-dark: #F6AD55;
+      --pink: #FFC8DD;
+      --pink-dark: #F687B3;
+      --text-main: #2B2D42;
+      --text-muted: #6C757D;
+      --white: #FFFFFF;
+      --shadow-soft: 0 8px 24px rgba(43, 45, 66, 0.08);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .brand-title {
+      font-family: 'Fredoka', sans-serif;
+      letter-spacing: 0.4px;
+    }
+
+    /* === FLOATING NAVBAR === */
+    .top-nav {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 95%;
+      max-width: 1240px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      padding: 8px 18px;
+      border-radius: 50px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1000;
+      border: 2px solid var(--lavender);
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--lavender-dark);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      font-family: 'Nunito', sans-serif;
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 6px 11px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      background-color: var(--lavender);
+      color: var(--white);
+    }
+
+    .player-badge {
+      background: var(--mint);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* === BUTTONS === */
+    .btn-3d {
+      display: inline-block;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 10px 20px;
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      color: var(--text-main);
+      background-color: var(--lavender);
+      box-shadow: 0 4px 0 var(--lavender-dark);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .btn-3d:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--lavender-dark);
+    }
+
+    .btn-mint { background-color: var(--mint); box-shadow: 0 4px 0 var(--mint-dark); }
+    .btn-sky { background-color: var(--sky); box-shadow: 0 4px 0 var(--sky-dark); }
+    .btn-peach { background-color: var(--peach); box-shadow: 0 4px 0 var(--peach-dark); }
+
+    /* === VIEW SYSTEM === */
+    .view-section {
+      display: none;
+      min-height: 100vh;
+    }
+    .view-section.active {
+      display: block;
+    }
+
+    /* === 3D WORLD VIEW === */
+    #view-world {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    #world-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .world-hud-top {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.88);
+      padding: 6px 18px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-soft);
+      border: 2px solid var(--sky);
+      z-index: 500;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    /* Interaction Prompt */
+    #interact-prompt {
+      position: fixed;
+      bottom: 110px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--white);
+      border: 3px solid var(--peach-dark);
+      padding: 12px 24px;
+      border-radius: 50px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      z-index: 600;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      animation: bouncePrompt 1.2s infinite ease-in-out;
+    }
+
+    @keyframes bouncePrompt {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, -6px); }
+    }
+
+    /* Mobile Touch Controls */
+    .mobile-controls {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      z-index: 550;
+      pointer-events: none;
+    }
+
+    .dpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 46px);
+      grid-template-rows: repeat(3, 46px);
+      gap: 4px;
+      pointer-events: auto;
+    }
+
+    .dpad-btn {
+      background: rgba(255, 255, 255, 0.85);
+      border: 2px solid var(--lavender-dark);
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .dpad-btn:active {
+      background: var(--lavender);
+      color: white;
+    }
+
+    .action-pad {
+      display: flex;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    /* === WELCOME MODAL === */
+    .welcome-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(43, 45, 66, 0.55);
+      backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+      padding: 20px;
+    }
+    .welcome-overlay.hidden { display: none; }
+
+    .welcome-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      max-width: 460px;
+      width: 100%;
+      text-align: center;
+      border: 4px solid var(--lavender);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .input-box {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--sky-dark);
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      margin: 14px 0 18px;
+      text-align: center;
+      outline: none;
+      user-select: text;
+    }
+
+    /* === LEARNING PAGES === */
+    .page-container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 95px 20px 60px;
+      user-select: text;
+    }
+
+    .zone-header {
+      background: var(--white);
+      padding: 24px 28px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      border-left: 8px solid var(--lavender-dark);
+    }
+
+    .zone-header.mint { border-left-color: var(--mint-dark); }
+    .zone-header.sky { border-left-color: var(--sky-dark); }
+    .zone-header.peach { border-left-color: var(--peach-dark); }
+
+    .card {
+      background: var(--white);
+      padding: 26px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 20px;
+    }
+
+    .card h2 { margin-bottom: 12px; color: var(--text-main); }
+
+    .formula-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+    }
+
+    .formula-table th, .formula-table td {
+      border: 2px solid #EDF2F7;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .formula-table th {
+      background: var(--sky);
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Simulator Layout */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      gap: 20px;
+    }
+
+    #jxgbox {
+      width: 100%;
+      height: 430px;
+      border: 3px solid var(--mint-dark);
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+    }
+
+    .sim-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mirror-option {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--lavender);
+      background: var(--bg-cream);
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.2s;
+    }
+
+    .mirror-option.selected {
+      background: var(--lavender);
+      color: white;
+      border-color: var(--lavender-dark);
+    }
+
+    .coord-readout {
+      background: #F0FFF4;
+      border: 2px solid var(--mint-dark);
+      padding: 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    /* Quiz & Inputs */
+    .quiz-item {
+      background: var(--bg-cream);
+      padding: 16px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      border: 2px solid #E2E8F0;
+    }
+
+    .quiz-input {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--lavender-dark);
+      width: 90px;
+      font-weight: 700;
+      text-align: center;
+      margin: 0 4px;
+    }
+
+    .badge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .badge-card {
+      background: var(--bg-cream);
+      border: 2px solid var(--peach);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      opacity: 0.45;
+    }
+
+    .badge-card.unlocked {
+      opacity: 1;
+      background: #FFFBEB;
+      border-color: var(--peach-dark);
+      box-shadow: 0 4px 12px rgba(246, 173, 85, 0.2);
+    }
+
+    @media (max-width: 820px) {
+      .top-nav {
+        border-radius: 18px;
+        flex-direction: column;
+        padding: 8px 12px;
+      }
+      .world-hud-top { top: 115px; font-size: 0.75rem; }
+      .page-container { padding-top: 135px; }
+      .sim-grid { grid-template-columns: 1fr; }
+      #jxgbox { height: 340px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FLOATING NAVBAR -->
+  <nav class="top-nav">
+    <div class="brand-title" onclick="switchView('world')">🔬 MIRROR LAB</div>
+    <div class="nav-links" id="nav-links">
+      <button class="nav-btn active" data-target="world" onclick="switchView('world')">🌍 Dunia 3D</button>
+      <button class="nav-btn" data-target="introduction" onclick="switchView('introduction')">📖 Pengantar</button>
+      <button class="nav-btn" data-target="learning" onclick="switchView('learning')">📘 Materi</button>
+      <button class="nav-btn" data-target="simulator" onclick="switchView('simulator')">🪞 Simulator</button>
+      <button class="nav-btn" data-target="experiment" onclick="switchView('experiment')">🧪 Eksperimen</button>
+      <button class="nav-btn" data-target="discovery" onclick="switchView('discovery')">🔍 Penemuan</button>
+      <button class="nav-btn" data-target="challenge" onclick="switchView('challenge')">🏆 Tantangan</button>
+      <button class="nav-btn" data-target="evaluation" onclick="switchView('evaluation')">📝 Evaluasi</button>
+      <button class="nav-btn" data-target="progress" onclick="switchView('progress')">⭐ Progres</button>
+    </div>
+    <div class="player-badge">
+      <span id="hud-player-name">👩‍🔬 Ilmuwan</span>
+      <span>•</span>
+      <span id="hud-xp">⚡ 0 XP</span>
+    </div>
+  </nav>
+
+  <!-- WELCOME OVERLAY -->
+  <div id="welcome-overlay" class="welcome-overlay">
+    <div class="welcome-card">
+      <div style="font-size: 3rem; margin-bottom: 6px;">👩‍🔬🔬</div>
+      <h1 style="color: var(--lavender-dark); font-size: 2rem;">MIRROR LAB</h1>
+      <p style="font-weight: 700; color: var(--text-muted);">3D Mathematics Adventure — Refleksi</p>
+      <p style="margin-top: 12px; font-size: 0.92rem;">
+        Kendalikan ilmuwan cilikmu menjelajahi kampus laboratorium pastel 3D, masuk ke setiap gedung riset, dan kuasai konsep pencerminan!
+      </p>
+      <input type="text" id="player-name-input" class="input-box" placeholder="Masukkan nama ilmuwanmu..." maxlength="18" />
+      <button id="start-btn" class="btn-3d btn-mint" style="width: 100%; font-size: 1.05rem;">
+        🚀 Masuk ke Kampus Lab
+      </button>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       1. DUNIA 3D INTERAKTIF (THREE.JS)
+  =========================================== -->
+  <section id="view-world" class="view-section active">
+    <div class="world-hud-top">
+      🎮 Gerak: <b>W A S D</b> / <b>Panah</b> • Lari: <b>Shift</b> • Putar Kamera: <b>Geser Mouse</b> • Masuk Gedung: <b>E</b>
+    </div>
+
+    <canvas id="world-canvas"></canvas>
+
+    <!-- Prompt Interaksi Pintu Gedung -->
+    <div id="interact-prompt">
+      <span id="prompt-text" style="font-weight: 800;">Masuk ke Gedung</span>
+      <button id="prompt-enter-btn" class="btn-3d btn-peach" style="padding: 6px 16px;">Tekan E / Masuk</button>
+    </div>
+
+    <!-- Kontrol Sentuh untuk HP / Tablet -->
+    <div class="mobile-controls">
+      <div class="dpad-grid">
+        <div></div>
+        <button class="dpad-btn" onpointerdown="setVirtualKey('w', true)" onpointerup="setVirtualKey('w', false)" onpointerleave="setVirtualKey('w', false)">▲</button>
+        <div></div>
+        <button class="dpad-btn" onpointerdown="setVirtualKey('a', true)" onpointerup="setVirtualKey('a', false)" onpointerleave="setVirtualKey('a', false)">◀</button>
+        <button class="dpad-btn" onpointerdown="setVirtualKey('s', true)" onpointerup="setVirtualKey('s', false)" onpointerleave="setVirtualKey('s', false)">▼</button>
+        <button class="dpad-btn" onpointerdown="setVirtualKey('d', true)" onpointerup="setVirtualKey('d', false)" onpointerleave="setVirtualKey('d', false)">▶</button>
+      </div>
+      <div class="action-pad">
+        <button class="btn-3d btn-sky" onpointerdown="setVirtualKey('shift', true)" onpointerup="setVirtualKey('shift', false)">⚡ Lari</button>
+        <button class="btn-3d btn-peach" onclick="triggerInteract()">🚪 Masuk (E)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       2. PENGANTAR (INTRODUCTION)
+  =========================================== -->
+  <section id="view-introduction" class="view-section">
+    <div class="page-container">
+      <div class="zone-header sky">
+        <div>
+          <h1>📖 Welcome Plaza — Pengantar Misi</h1>
+          <p>Memahami fenomena pencerminan dalam kehidupan sehari-hari dan matematika.</p>
+        </div>
+        <button class="btn-3d" onclick="switchView('world')">🌍 Kembali ke Dunia 3D</button>
+      </div>
+
+      <div class="card">
+        <h2>Selamat Datang di MIRROR LAB!</h2>
+        <p>
+          Pernahkah kamu memperhatikan pantulan wajahmu di cermin datar, atau bayangan pepohonan di permukaan air danau yang tenang? 
+          Jarakmu ke permukaan cermin selalu sama persis dengan jarak bayanganmu di dalam cermin.
+        </p>
+        <div style="background: #F0F4FF; border-left: 5px solid var(--lavender-dark); padding: 16px; border-radius: 12px; margin: 16px 0;">
+          <strong>🎯 Misi Utama Penelitianmu:</strong>
+          <ul style="padding-left: 20px; margin-top: 6px;">
+            <li>Menjelajahi 6 gedung riset di kampus MIRROR LAB.</li>
+            <li>Mengamati perubahan koordinat titik $(x, y)$ saat dicerminkan pada berbagai sumbu.</li>
+            <li>Menemukan rumus umum refleksi dan menyelesaikan tantangan di Challenge Arena.</li>
+          </ul>
+        </div>
+        <button class="btn-3d btn-sky" onclick="switchView('learning')">Lanjut ke Learning Center ➡️</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       3. MATERI (LEARNING CENTER)
+  =========================================== -->
+  <section id="view-learning" class="view-section">
+    <div class="page-container">
+      <div class="zone-header sky">
+        <div>
+          <h1>📘 Learning Center — Konsep Refleksi</h1>
+          <p>Sifat dasar dan aturan transformasi refleksi pada bidang Kartesius.</p>
+        </div>
+        <button class="btn-3d" onclick="switchView('world')">🌍 Kembali ke Dunia 3D</button>
+      </div>
+
+      <div class="card">
+        <h2>Sifat-Sifat Pencerminan (Refleksi)</h2>
+        <ul style="padding-left: 20px; margin-bottom: 16px;">
+          <li><strong>Kongruen:</strong> Bangun hasil pencerminan memiliki bentuk dan ukuran yang sama persis dengan bangun aslinya.</li>
+          <li><strong>Jarak Sama:</strong> Jarak setiap titik pada bangun asal ke garis cermin sama dengan jarak titik bayangannya ke garis cermin.</li>
+          <li><strong>Tegak Lurus:</strong> Garis hubung antara titik asal $A$ dan bayangannya $A'$ selalu tegak lurus terhadap sumbu cermin.</li>
+        </ul>
+
+        <h3>Ringkasan Rumus Koordinat Refleksi</h3>
+        <table class="formula-table">
+          <thead>
+            <tr>
+              <th>Cermin / Sumbu Refleksi</th>
+              <th>Titik Asal</th>
+              <th>Koordinat Bayangan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Sumbu-X</td>
+              <td>$(x, y)$</td>
+              <td><strong>$(x, -y)$</strong></td>
+            </tr>
+            <tr>
+              <td>Sumbu-Y</td>
+              <td>$(x, y)$</td>
+              <td><strong>$(-x, y)$</strong></td>
+            </tr>
+            <tr>
+              <td>Titik Asal $O(0,0)$</td>
+              <td>$(x, y)$</td>
+              <td><strong>$(-x, -y)$</strong></td>
+            </tr>
+            <tr>
+              <td>Garis $y = x$</td>
+              <td>$(x, y)$</td>
+              <td><strong>$(y, x)$</strong></td>
+            </tr>
+            <tr>
+              <td>Garis $y = -x$</td>
+              <td>$(x, y)$</td>
+              <td><strong>$(-y, -x)$</strong></td>
+            </tr>
+          </tbody>
+        </table>
+        <br />
+        <button class="btn-3d btn-mint" onclick="switchView('simulator')">Uji Coba di Mirror Simulator ➡️</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       4. SIMULATOR (JSXGRAPH INTERAKTIF)
+  =========================================== -->
+  <section id="view-simulator" class="view-section">
+    <div class="page-container">
+      <div class="zone-header mint">
+        <div>
+          <h1>🪞 Mirror Simulator</h1>
+          <p>Geser titik <b>A</b> pada bidang koordinat dan pilih jenis cermin untuk melihat bayangannya!</p>
+        </div>
+        <button class="btn-3d" onclick="switchView('world')">🌍 Kembali ke Dunia 3D</button>
+      </div>
+
+      <div class="card">
+        <div class="sim-grid">
+          <div id="jxgbox"></div>
+          <div class="sim-controls">
+            <h3>Pilih Garis Cermin:</h3>
+            <button class="mirror-option selected" data-mode="x" onclick="setMirrorMode('x', this)">📏 Sumbu-X (y = 0)</button>
+            <button class="mirror-option" data-mode="y" onclick="setMirrorMode('y', this)">📐 Sumbu-Y (x = 0)</button>
+            <button class="mirror-option" data-mode="origin" onclick="setMirrorMode('origin', this)">🎯 Titik Asal O(0,0)</button>
+            <button class="mirror-option" data-mode="yx" onclick="setMirrorMode('yx', this)">↗️ Garis y = x</button>
+            <button class="mirror-option" data-mode="ynx" onclick="setMirrorMode('ynx', this)">↘️ Garis y = -x</button>
+
+            <div class="coord-readout">
+              <div style="color: #2B6CB0;">🔵 Titik Asal A: <span id="coord-a">(3, 2)</span></div>
+              <div style="color: #D53F8C; margin-top: 6px;">🔴 Bayangan A': <span id="coord-a-prime">(3, -2)</span></div>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">
+              *Tips: Tarik titik biru <b>A</b> langsung di grafik menggunakan mouse atau sentuhan jari!
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       5. EKSPERIMEN (EXPERIMENT LAB)
+  =========================================== -->
+  <section id="view-experiment" class="view-section">
+    <div class="page-container">
+      <div class="zone-header mint">
+        <div>
+          <h1>🧪 Experiment Lab</h1>
+          <p>Catat hasil pengamatanmu setelah mencoba berbagai koordinat di simulator.</p>
+        </div>
+        <button class="btn-3d" onclick="switchView('world')">🌍 Kembali ke Dunia 3D</button>
+      </div>
+
+      <div class="card">
+        <h2>Jurnal Eksperimen Koordinat</h2>
+        <p>Lengkapi tabel hasil pencerminan titik $P(4, -3)$ berikut untuk mendapatkan +30 XP!</p>
+
+        <div class="quiz-item">
+          <p>1. Titik $P(4, -3)$ dicerminkan terhadap <b>Sumbu-X</b> menghasilkan $P'$ = 
+            (<input type="number" id="exp1-x" class="quiz-input" placeholder="x">, <input type="number" id="exp1-y" class="quiz-input" placeholder="y">)
+          </p>
+        </div>
+        <div class="quiz-item">
+          <p>2. Titik $P(4, -3)$ dicerminkan terhadap <b>Sumbu-Y</b> menghasilkan $P'$ = 
+            (<input type="number" id="exp2-x" class="quiz-input" placeholder="x">, <input type="number" id="exp2-y" class="quiz-input" placeholder="y">)
+          </p>
+        </div>
+        <div class="quiz-item">
+          <p>3. Titik $P(4, -3)$ dicerminkan terhadap <b>Garis $y = x$</b> menghasilkan $P'$ = 
+            (<input type="number" id="exp3-x" class="quiz-input" placeholder="x">, <input type="number" id="exp3-y" class="quiz-input" placeholder="y">)
+          </p>
+        </div>
+
+        <button class="btn-3d btn-mint" onclick="checkExperiment()">🔬 Periksa Jurnal Eksperimen</button>
+        <p id="exp-feedback" style="font-weight: 800; margin-top: 12px;"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       6. PENEMUAN (DISCOVERY HALL)
+  =========================================== -->
+  <section id="view-discovery" class="view-section">
+    <div class="page-container">
+      <div class="zone-header">
+        <div>
+          <h1>🔍 Discovery Hall</h1>
+          <p>Simpulkan pola umum transformasi refleksi dari eksperimenmu.</p>
+        </div>
+        <button class="btn-3d" onclick="switchView('world')">🌍 Kembali ke Dunia 3D</button>
+      </div>
+
+      <div class="card">
+        <h2>Penemuan Pola Rumus</h2>
+        <p>Pilih kesimpulan yang paling tepat berdasarkan pengamatanmu:</p>
+
+        <div class="quiz-item">
+          <p><strong>Pola 1:</strong> Ketika sebuah titik $(x, y)$ dicerminkan terhadap <b>Sumbu-X</b>, nilai yang berubah tanda (menjadi lawannya) adalah...</p>
+          <select id="disc-1" class="input-box" style="margin: 8px 0 0; text-align: left;">
+            <option value="">-- Pilih Kesimpulan --</option>
+            <option value="x">Koordinat x menjadi -x, sedangkan y tetap</option>
+            <option value="y">Koordinat y menjadi -y, sedangkan x tetap</option>
+            <option value="both">Keduanya bertukar posisi</option>
+          </select>
+        </div>
+
+        <div class="quiz-item">
+          <p><strong>Pola 2:</strong> Ketika sebuah titik $(x, y)$ dicerminkan terhadap <b>Garis $y = x$</b>, maka bayangannya menjadi...</p>
+          <select id="disc-2" class="input-box" style="margin: 8px 0 0; text-align: left;">
+            <option value="">-- Pilih Kesimpulan --</option>
+            <option value="swap">(y, x) — posisi x dan y saling bertukar</option>
+            <option value="neg">(-x, -y) — keduanya menjadi negatif</option>
+            <option value="swapneg">(-y, -x) — bertukar posisi dan berubah tanda</option>
+          </select>
+        </div>
+
+        <button class="btn-3d" onclick="checkDiscovery()">💡 Kunci Penemuan (+30 XP)</button>
+        <p id="disc-feedback" style="font-weight: 800; margin-top: 12px;"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       7. TANTANGAN (CHALLENGE ARENA)
+  =========================================== -->
+  <section id="view-challenge" class="view-section">
+    <div class="page-container">
+      <div class="zone-header peach">
+        <div>
+          <h1>🏆 Challenge Arena</h1>
+          <p>Selesaikan teka-teki koordinat rahasia untuk meraih lencana!</p>
+        </div>
+        <button class="btn-3d" onclick="switchView('world')">🌍 Kembali ke Dunia 3D</button>
+      </div>
+
+      <div class="card">
+        <h2>Tantangan Refleksi Beruntun</h2>
+        <p>
+          Sebuah drone penelitian berada di titik $D(-2, 5)$. Pertama, drone tersebut dicerminkan terhadap <b>Sumbu-Y</b> menjadi $D'$. 
+          Selanjutnya, $D'$ dicerminkan lagi terhadap <b>Garis $y = -x$</b> menjadi $D''$.
+        </p>
+        <div class="quiz-item" style="margin-top: 14px;">
+          <p>Di manakah koordinat akhir $D''$?</p>
+          <p style="margin-top: 8px;">
+            $D''$ = (<input type="number" id="chal-x" class="quiz-input" placeholder="x">, <input type="number" id="chal-y" class="quiz-input" placeholder="y">)
+          </p>
+        </div>
+        <button class="btn-3d btn-peach" onclick="checkChallenge()">🎯 Kirim Jawaban Tantangan (+50 XP)</button>
+        <p id="chal-feedback" style="font-weight: 800; margin-top: 12px;"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       8. EVALUASI (EVALUATION)
+  =========================================== -->
+  <section id="view-evaluation" class="view-section">
+    <div class="page-container">
+      <div class="zone-header peach">
+        <div>
+          <h1>📝 Evaluasi Akhir MIRROR LAB</h1>
+          <p>Uji penguasaan materi transformasi refleksi secara menyeluruh.</p>
+        </div>
+        <button class="btn-3d" onclick="switchView('world')">🌍 Kembali ke Dunia 3D</button>
+      </div>
+
+      <div class="card">
+        <div class="quiz-item">
+          <p><strong>Soal 1:</strong> Bayangan titik $A(6, -1)$ jika dicerminkan terhadap sumbu-X adalah...</p>
+          <label><input type="radio" name="q1" value="a"> $(6, 1)$</label><br>
+          <label><input type="radio" name="q1" value="b"> $(-6, -1)$</label><br>
+          <label><input type="radio" name="q1" value="c"> $(-1, 6)$</label>
+        </div>
+
+        <div class="quiz-item">
+          <p><strong>Soal 2:</strong> Titik $B(-4, 7)$ dicerminkan terhadap titik asal $O(0,0)$. Koordinat bayangannya adalah...</p>
+          <label><input type="radio" name="q2" value="a"> $(4, 7)$</label><br>
+          <label><input type="radio" name="q2" value="b"> $(4, -7)$</label><br>
+          <label><input type="radio" name="q2" value="c"> $(-7, 4)$</label>
+        </div>
+
+        <div class="quiz-item">
+          <p><strong>Soal 3:</strong> Jika bayangan titik $C(x, y)$ oleh pencerminan terhadap garis $y = x$ adalah $C'(-5, 2)$, maka koordinat titik asal $C$ adalah...</p>
+          <label><input type="radio" name="q3" value="a"> $(5, -2)$</label><br>
+          <label><input type="radio" name="q3" value="b"> $(2, -5)$</label><br>
+          <label><input type="radio" name="q3" value="c"> $(-2, 5)$</label>
+        </div>
+
+        <div class="quiz-item">
+          <p><strong>Soal 4:</strong> Manakah sifat refleksi yang <b>TIDAK</b> benar?</p>
+          <label><input type="radio" name="q4" value="a"> Luas bangun bayangan sama dengan bangun asli</label><br>
+          <label><input type="radio" name="q4" value="b"> Jarak titik ke cermin sama dengan jarak bayangan ke cermin</label><br>
+          <label><input type="radio" name="q4" value="c"> Ukuran bangun bayangan menjadi dua kali lebih besar</label>
+        </div>
+
+        <button class="btn-3d btn-mint" onclick="submitEvaluation()">✅ Selesaikan Evaluasi</button>
+        <div id="eval-result" style="margin-top: 16px; font-weight: 800; font-size: 1.1rem;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       9. PROGRES & LENCANA (PROGRESS CENTER)
+  =========================================== -->
+  <section id="view-progress" class="view-section">
+    <div class="page-container">
+      <div class="zone-header">
+        <div>
+          <h1>⭐ Progress Center</h1>
+          <p>Catatan eksplorasi, XP, nilai evaluasi, dan lencana ilmuwanmu.</p>
+        </div>
+        <button class="btn-3d" onclick="switchView('world')">🌍 Kembali ke Dunia 3D</button>
+      </div>
+
+      <div class="card">
+        <h2>Profil Peneliti</h2>
+        <p id="prog-name">👩‍🔬 Nama: -</p>
+        <p id="prog-xp">⚡ Total XP: 0 XP</p>
+        <p id="prog-rooms">🏛️ Gedung Dikunjungi: 0 / 8</p>
+        <p id="prog-eval">📝 Nilai Evaluasi Tertinggi: Belum ada</p>
+
+        <h3 style="margin-top: 20px;">Koleksi Lencana</h3>
+        <div class="badge-grid">
+          <div class="badge-card" id="badge-explorer">
+            <div style="font-size: 2rem;">🧭</div>
+            <strong>Penjelajah Kampus</strong>
+            <p style="font-size: 0.82rem;">Kunjungi minimal 4 ruangan lab</p>
+          </div>
+          <div class="badge-card" id="badge-scientist">
+            <div style="font-size: 2rem;">🧪</div>
+            <strong>Analis Refleksi</strong>
+            <p style="font-size: 0.82rem;">Selesaikan Eksperimen & Penemuan</p>
+          </div>
+          <div class="badge-card" id="badge-champion">
+            <div style="font-size: 2rem;">🏆</div>
+            <strong>Master Cermin</strong>
+            <p style="font-size: 0.82rem;">Taklukkan Tantangan & Evaluasi 100</p>
+          </div>
+        </div>
+
+        <br />
+        <button class="btn-3d btn-peach" onclick="resetAllData()">🔄 Reset Seluruh Progres</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       SCRIPT 1: STORAGE, NAVIGASI, JSXGRAPH & KUIS
+  =========================================== -->
+  <script>
+    const STORAGE_KEY = 'mirror_lab_unified_v1';
+    let state = {
+      playerName: '',
+      xp: 0,
+      visited: [],
+      completedTasks: [],
+      evalScore: null
+    };
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved) state = { ...state, ...saved };
+      } catch (e) {}
+      updateHUD();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateHUD();
+    }
+
+    function addXP(points, taskId = null) {
+      if (taskId && state.completedTasks.includes(taskId)) return false;
+      if (taskId) state.completedTasks.push(taskId);
+      state.xp += points;
+      saveState();
+      return true;
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-player-name').textContent = `👩‍🔬 ${state.playerName || 'Ilmuwan'}`;
+      document.getElementById('hud-xp').textContent = `⚡ ${state.xp} XP`;
+
+      // Update Progress Page
+      document.getElementById('prog-name').textContent = `👩‍🔬 Nama Ilmuwan: ${state.playerName || 'Belum diisi'}`;
+      document.getElementById('prog-xp').textContent = `⚡ Total XP: ${state.xp} XP`;
+      document.getElementById('prog-rooms').textContent = `🏛️ Ruangan Dikunjungi: ${state.visited.length} / 8`;
+      document.getElementById('prog-eval').textContent = `📝 Nilai Evaluasi: ${state.evalScore !== null ? state.evalScore + ' / 100' : 'Belum dikerjakan'}`;
+
+      if (state.visited.length >= 4) document.getElementById('badge-explorer').classList.add('unlocked');
+      if (state.completedTasks.includes('exp') && state.completedTasks.includes('disc')) {
+        document.getElementById('badge-scientist').classList.add('unlocked');
+      }
+      if (state.completedTasks.includes('chal') && state.evalScore === 100) {
+        document.getElementById('badge-champion').classList.add('unlocked');
+      }
+    }
+
+    // Welcome Overlay Logic
+    loadState();
+    if (state.playerName) {
+      document.getElementById('welcome-overlay').classList.add('hidden');
+    }
+
+    document.getElementById('start-btn').addEventListener('click', () => {
+      const val = document.getElementById('player-name-input').value.trim();
+      state.playerName = val || 'Ilmuwan Cilik';
+      saveState();
+      document.getElementById('welcome-overlay').classList.add('hidden');
+    });
+
+    // View Switcher
+    let jxgBoard = null;
+    function switchView(viewName) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.getElementById(`view-${viewName}`).classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.target === viewName);
+      });
+
+      if (viewName !== 'world' && !state.visited.includes(viewName)) {
+        state.visited.push(viewName);
+        addXP(10);
+      }
+
+      if (viewName === 'simulator') {
+        setTimeout(initJSXGraph, 100);
+      }
+      window.scrollTo(0, 0);
+    }
+
+    // === JSXGRAPH SIMULATOR ===
+    let currentMirror = 'x';
+    let pointA = null;
+    let pointAPrime = null;
+    let mirrorLine = null;
+    let dashConnector = null;
+
+    function initJSXGraph() {
+      if (jxgBoard) {
+        jxgBoard.resizeContainer(document.getElementById('jxgbox').clientWidth, 430);
+        return;
+      }
+
+      jxgBoard = JXG.JSXGraph.initBoard('jxgbox', {
+        boundingbox: [-8, 8, 8, -8],
+        axis: true,
+        showCopyright: false,
+        showNavigation: true,
+        grid: true
+      });
+
+      pointA = jxgBoard.create('point', [3, 2], {
+        name: 'A',
+        size: 5,
+        fillColor: '#3182CE',
+        strokeColor: '#2B6CB0',
+        snapToGrid: true,
+        snapSizeX: 1,
+        snapSizeY: 1
+      });
+
+      mirrorLine = jxgBoard.create('line', [[-8, 0], [8, 0]], {
+        strokeColor: '#9D81F7',
+        strokeWidth: 3,
+        fixed: true
+      });
+
+      pointAPrime = jxgBoard.create('point', [
+        () => computeReflected(pointA.X(), pointA.Y())[0],
+        () => computeReflected(pointA.X(), pointA.Y())[1]
+      ], {
+        name: "A'",
+        size: 5,
+        fillColor: '#E53E3E',
+        strokeColor: '#C53030',
+        fixed: true
+      });
+
+      dashConnector = jxgBoard.create('segment', [pointA, pointAPrime], {
+        strokeColor: '#A0AEC0',
+        dash: 2,
+        strokeWidth: 2
+      });
+
+      pointA.on('drag', updateSimReadout);
+      updateSimReadout();
+    }
+
+    function computeReflected(x, y) {
+      x = Math.round(x);
+      y = Math.round(y);
+      switch (currentMirror) {
+        case 'x': return [x, -y];
+        case 'y': return [-x, y];
+        case 'origin': return [-x, -y];
+        case 'yx': return [y, x];
+        case 'ynx': return [-y, -x];
+        default: return [x, -y];
+      }
+    }
+
+    function setMirrorMode(mode, btnEl) {
+      currentMirror = mode;
+      document.querySelectorAll('.mirror-option').forEach(b => b.classList.remove('selected'));
+      btnEl.classList.add('selected');
+
+      if (!jxgBoard) return;
+      if (mode === 'x') {
+        mirrorLine.point1.setPosition(JXG.COORDS_BY_USER, [-8, 0]);
+        mirrorLine.point2.setPosition(JXG.COORDS_BY_USER, [8, 0]);
+        mirrorLine.setAttribute({ visible: true });
+      } else if (mode === 'y') {
+        mirrorLine.point1.setPosition(JXG.COORDS_BY_USER, [0, -8]);
+        mirrorLine.point2.setPosition(JXG.COORDS_BY_USER, [0, 8]);
+        mirrorLine.setAttribute({ visible: true });
+      } else if (mode === 'yx') {
+        mirrorLine.point1.setPosition(JXG.COORDS_BY_USER, [-8, -8]);
+        mirrorLine.point2.setPosition(JXG.COORDS_BY_USER, [8, 8]);
+        mirrorLine.setAttribute({ visible: true });
+      } else if (mode === 'ynx') {
+        mirrorLine.point1.setPosition(JXG.COORDS_BY_USER, [-8, 8]);
+        mirrorLine.point2.setPosition(JXG.COORDS_BY_USER, [8, -8]);
+        mirrorLine.setAttribute({ visible: true });
+      } else if (mode === 'origin') {
+        mirrorLine.setAttribute({ visible: false });
+      }
+      jxgBoard.update();
+      updateSimReadout();
+    }
+
+    function updateSimReadout() {
+      if (!pointA) return;
+      const ax = Math.round(pointA.X());
+      const ay = Math.round(pointA.Y());
+      const [rx, ry] = computeReflected(ax, ay);
+      document.getElementById('coord-a').textContent = `(${ax}, ${ay})`;
+      document.getElementById('coord-a-prime').textContent = `(${rx}, ${ry})`;
+    }
+
+    // === CHECKERS ===
+    function checkExperiment() {
+      const ok1 = Number(document.getElementById('exp1-x').value) === 4 && Number(document.getElementById('exp1-y').value) === 3;
+      const ok2 = Number(document.getElementById('exp2-x').value) === -4 && Number(document.getElementById('exp2-y').value) === -3;
+      const ok3 = Number(document.getElementById('exp3-x').value) === -3 && Number(document.getElementById('exp3-y').value) === 4;
+      const fb = document.getElementById('exp-feedback');
+
+      if (ok1 && ok2 && ok3) {
+        const added = addXP(30, 'exp');
+        fb.style.color = '#2F855A';
+        fb.textContent = added ? '🎉 Hebat! Semua hasil pengamatan tepat (+30 XP)!' : '✅ Semua hasil pengamatanmu sudah benar!';
+      } else {
+        fb.style.color = '#C53030';
+        fb.textContent = '❌ Masih ada koordinat yang kurang tepat. Coba cek kembali di Mirror Simulator!';
+      }
+    }
+
+    function checkDiscovery() {
+      const d1 = document.getElementById('disc-1').value === 'y';
+      const d2 = document.getElementById('disc-2').value === 'swap';
+      const fb = document.getElementById('disc-feedback');
+
+      if (d1 && d2) {
+        const added = addXP(30, 'disc');
+        fb.style.color = '#2F855A';
+        fb.textContent = added ? '💡 Tepat sekali! Kamu berhasil menyimpulkan pola refleksi (+30 XP)!' : '✅ Kesimpulanmu sudah terkunci dengan benar!';
+      } else {
+        fb.style.color = '#C53030';
+        fb.textContent = '❌ Belum tepat. Perhatikan kembali perubahan angka x dan y saat dicerminkan.';
+      }
+    }
+
+    function checkChallenge() {
+      // D(-2,5) -> Sumbu Y -> D'(2,5) -> Garis y=-x -> D''(-5,-2)
+      const cx = Number(document.getElementById('chal-x').value);
+      const cy = Number(document.getElementById('chal-y').value);
+      const fb = document.getElementById('chal-feedback');
+
+      if (cx === -5 && cy === -2) {
+        const added = addXP(50, 'chal');
+        fb.style.color = '#2F855A';
+        fb.textContent = added ? '🏆 Luar biasa! D(-2,5) -> D\'(2,5) -> D\'\'(-5,-2). Kamu meraih +50 XP!' : '🏆 Tantangan sudah kamu taklukkan!';
+      } else {
+        fb.style.color = '#C53030';
+        fb.textContent = '❌ Belum tepat! Petunjuk: Cerminkan D(-2,5) ke Sumbu-Y dulu, baru hasilnya dicerminkan ke garis y = -x.';
+      }
+    }
+
+    function submitEvaluation() {
+      const answers = { q1: 'a', q2: 'b', q3: 'b', q4: 'c' };
+      let correct = 0;
+      for (const [q, ans] of Object.entries(answers)) {
+        const chosen = document.querySelector(`input[name="${q}"]:checked`);
+        if (chosen && chosen.value === ans) correct++;
+      }
+      const score = correct * 25;
+      state.evalScore = Math.max(state.evalScore || 0, score);
+      addXP(score);
+      saveState();
+
+      const res = document.getElementById('eval-result');
+      res.style.color = score >= 75 ? '#2F855A' : '#D69E2E';
+      res.textContent = `📊 Skor Evaluasimu: ${score} / 100 (${correct} dari 4 soal benar)! Cek lencanamu di menu Progres.`;
+    }
+
+    function resetAllData() {
+      if (confirm('Hapus seluruh progres XP dan lencana?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      }
+    }
+  </script>
+
+  <!-- ==========================================
+       SCRIPT 2: DUNIA 3D & KARAKTER CHIBI (THREE.JS)
+  =========================================== -->
+  <script type="module">
+    import * as THREE from 'three';
+
+    const canvas = document.getElementById('world-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xD8EEFF);
+    scene.fog = new THREE.Fog(0xD8EEFF, 32, 75);
+
+    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 120);
+
+    // Pencahayaan Pastel Lembut
+    const hemiLight = new THREE.HemisphereLight(0xFFFFFF, 0xB8F2E6, 1.15);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xFFF9EC, 1.1);
+    dirLight.position.set(18, 28, 16);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 1024;
+    dirLight.shadow.mapSize.height = 1024;
+    dirLight.shadow.camera.near = 5;
+    dirLight.shadow.camera.far = 70;
+    const d = 26;
+    dirLight.shadow.camera.left = -d;
+    dirLight.shadow.camera.right = d;
+    dirLight.shadow.camera.top = d;
+    dirLight.shadow.camera.bottom = -d;
+    scene.add(dirLight);
+
+    // Lantai Kampus & Plaza
+    const groundGeo = new THREE.CylinderGeometry(36, 36, 1, 32);
+    const groundMat = new THREE.MeshLambertMaterial({ color: 0xCFF5E7 });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.position.y = -0.5;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // Plaza Tengah (Lavender Cream)
+    const plaza = new THREE.Mesh(
+      new THREE.CylinderGeometry(8.5, 8.5, 0.12, 32),
+      new THREE.MeshLambertMaterial({ color: 0xFDFBF7 })
+    );
+    plaza.position.y = 0.02;
+    plaza.receiveShadow = true;
+    scene.add(plaza);
+
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(7.6, 8.3, 32),
+      new THREE.MeshBasicMaterial({ color: 0xC8B6FF, side: THREE.DoubleSide })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.09;
+    scene.add(ring);
+
+    // === BANGUNAN GEDUNG RISET ===
+    const buildings = [
+      { id: 'introduction', name: '📖 Welcome Briefing', x: 0, z: -16, color: 0xBDE0FE, roof: 0x7CC0FC },
+      { id: 'learning', name: '📘 Learning Center', x: -15, z: -9, color: 0xC8B6FF, roof: 0x9D81F7 },
+      { id: 'simulator', name: '🪞 Mirror Simulator', x: 15, z: -9, color: 0xB8F2E6, roof: 0x4FD1C5 },
+      { id: 'experiment', name: '🧪 Experiment Lab', x: -16, z: 8, color: 0xFFC8DD, roof: 0xF687B3 },
+      { id: 'discovery', name: '🔍 Discovery Hall', x: 16, z: 8, color: 0xFDE68A, roof: 0xF6AD55 },
+      { id: 'challenge', name: '🏆 Challenge Arena', x: 0, z: 17, color: 0xFFD6A5, roof: 0xED8936 }
+    ];
+
+    const doorZones = [];
+
+    function createBuilding(b) {
+      const group = new THREE.Group();
+      group.position.set(b.x, 0, b.z);
+      group.lookAt(0, 0, 0);
+
+      // Jalan setapak dari plaza ke gedung
+      const dist = Math.hypot(b.x, b.z);
+      const path = new THREE.Mesh(
+        new THREE.BoxGeometry(2.4, 0.06, dist - 6),
+        new THREE.MeshLambertMaterial({ color: 0xFFFDF9 })
+      );
+      path.position.set(0, 0.03, (dist - 6) / 2);
+      path.receiveShadow = true;
+      group.add(path);
+
+      // Badan Gedung
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(5.6, 3.6, 4.8),
+        new THREE.MeshLambertMaterial({ color: b.color })
+      );
+      body.position.y = 1.8;
+      body.castShadow = true;
+      body.receiveShadow = true;
+      group.add(body);
+
+      // Atap Semi-Futuristik
+      const roof = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.8, 4.1, 1.4, 4),
+        new THREE.MeshLambertMaterial({ color: b.roof })
+      );
+      roof.rotation.y = Math.PI / 4;
+      roof.position.y = 4.3;
+      roof.castShadow = true;
+      group.add(roof);
+
+      // Pintu Masuk
+      const door = new THREE.Mesh(
+        new THREE.BoxGeometry(1.5, 2.2, 0.3),
+        new THREE.MeshLambertMaterial({ color: 0x2B2D42 })
+      );
+      door.position.set(0, 1.1, 2.4);
+      group.add(door);
+
+      // Keset Portal Interaksi
+      const pad = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.3, 1.3, 0.1, 20),
+        new THREE.MeshBasicMaterial({ color: b.roof })
+      );
+      pad.position.set(0, 0.06, 3.5);
+      group.add(pad);
+
+      // Papan Nama Gedung (Canvas Texture)
+      const labelCanvas = document.createElement('canvas');
+      labelCanvas.width = 512;
+      labelCanvas.height = 128;
+      const ctx = labelCanvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.roundRect(10, 10, 492, 108, 30);
+      ctx.fill();
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = '#9D81F7';
+      ctx.stroke();
+      ctx.fillStyle = '#2B2D42';
+      ctx.font = 'bold 36px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(b.name, 256, 66);
+
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(labelCanvas) }));
+      sprite.position.set(0, 5.8, 0);
+      sprite.scale.set(5.4, 1.35, 1);
+      group.add(sprite);
+
+      scene.add(group);
+
+      // Hitung posisi dunia keset pintu
+      const worldPadPos = new THREE.Vector3(0, 0, 3.5).applyMatrix4(group.matrixWorld);
+      doorZones.push({ id: b.id, name: b.name, pos: worldPadPos });
+    }
+
+    buildings.forEach(createBuilding);
+
+    // Dekorasi Pohon Low-Poly Pastel
+    function addTree(x, z) {
+      const tree = new THREE.Group();
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.25, 0.35, 1.4, 8),
+        new THREE.MeshLambertMaterial({ color: 0xD4A373 })
+      );
+      trunk.position.y = 0.7;
+      trunk.castShadow = true;
+
+      const crown = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(1.25),
+        new THREE.MeshLambertMaterial({ color: 0x95D5B2 })
+      );
+      crown.position.y = 2.1;
+      crown.castShadow = true;
+
+      tree.add(trunk, crown);
+      tree.position.set(x, 0, z);
+      scene.add(tree);
+    }
+
+    [[-7, -14], [7, -14], [-17, -1], [17, -1], [-9, 14], [9, 14], [-11, -3], [11, 3]].forEach(([x, z]) => addTree(x, z));
+
+    // === KARAKTER ILMUWAN PEREMPUAN CHIBI 3D ===
+    const scientist = new THREE.Group();
+
+    // Jas Lab Putih
+    const coat = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.42, 0.58, 1.05, 16),
+      new THREE.MeshLambertMaterial({ color: 0xFFFFFF })
+    );
+    coat.position.y = 0.85;
+    coat.castShadow = true;
+    scientist.add(coat);
+
+    // Kepala Chibi
+    const head = new THREE.Mesh(
+      new THREE.SphereGeometry(0.55, 20, 20),
+      new THREE.MeshLambertMaterial({ color: 0xFFE5D9 })
+    );
+    head.position.y = 1.75;
+    head.castShadow = true;
+    scientist.add(head);
+
+    // Rambut & Kuncir Dua (Twintails Lavender)
+    const hairMat = new THREE.MeshLambertMaterial({ color: 0x7F5AF0 });
+    const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.58, 20, 20, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+    hairCap.position.y = 1.78;
+    hairCap.rotation.x = -0.15;
+    scientist.add(hairCap);
+
+    const bunL = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), hairMat);
+    bunL.position.set(-0.56, 1.9, -0.1);
+    const bunR = bunL.clone();
+    bunR.position.set(0.56, 1.9, -0.1);
+    scientist.add(bunL, bunR);
+
+    // Kacamata Ilmuwan (Goggles)
+    const goggleMat = new THREE.MeshLambertMaterial({ color: 0x4FD1C5 });
+    const goggleL = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.04, 8, 16), goggleMat);
+    goggleL.position.set(-0.2, 1.78, 0.52);
+    const goggleR = goggleL.clone();
+    goggleR.position.set(0.2, 1.78, 0.52);
+    scientist.add(goggleL, goggleR);
+
+    // Kaki & Sepatu Pastel
+    const legGeo = new THREE.CapsuleGeometry(0.13, 0.28, 4, 8);
+    const shoeMat = new THREE.MeshLambertMaterial({ color: 0xF687B3 });
+    const legL = new THREE.Mesh(legGeo, shoeMat);
+    legL.position.set(-0.22, 0.25, 0);
+    const legR = legL.clone();
+    legR.position.set(0.22, 0.25, 0);
+    scientist.add(legL, legR);
+
+    scene.add(scientist);
+
+    // === KONTROL GERAK & KAMERA THIRD-PERSON ===
+    const keys = {};
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      keys[k] = true;
+      if (k === 'e') window.triggerInteract();
+    });
+    window.addEventListener('keyup', (e) => {
+      keys[e.key.toLowerCase()] = false;
+    });
+
+    window.setVirtualKey = (k, state) => {
+      keys[k] = state;
+    };
+
+    // Putar kamera dengan drag mouse
+    let camYaw = 0;
+    let isDragging = false;
+    let prevMouseX = 0;
+
+    canvas.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      prevMouseX = e.clientX;
+    });
+    window.addEventListener('pointerup', () => isDragging = false);
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      camYaw -= (e.clientX - prevMouseX) * 0.007;
+      prevMouseX = e.clientX;
+    });
+
+    // Interaksi Pintu
+    let activeZone = null;
+    const promptEl = document.getElementById('interact-prompt');
+    const promptText = document.getElementById('prompt-text');
+    const promptBtn = document.getElementById('prompt-enter-btn');
+
+    window.triggerInteract = () => {
+      if (activeZone && document.getElementById('view-world').classList.contains('active')) {
+        window.switchView(activeZone.id);
+      }
+    };
+    promptBtn.addEventListener('click', window.triggerInteract);
+
+    // Animation Loop
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      // Hanya update gerak saat di view dunia 3D
+      if (document.getElementById('view-world').classList.contains('active')) {
+        let moveZ = 0;
+        let moveX = 0;
+        if (keys['w'] || keys['arrowup']) moveZ -= 1;
+        if (keys['s'] || keys['arrowdown']) moveZ += 1;
+        if (keys['a'] || keys['arrowleft']) moveX -= 1;
+        if (keys['d'] || keys['arrowright']) moveX += 1;
+
+        const isMoving = moveX !== 0 || moveZ !== 0;
+        const speed = keys['shift'] ? 10.5 : 6.2;
+
+        if (isMoving) {
+          const inputAngle = Math.atan2(moveX, moveZ) + camYaw;
+          scientist.position.x += Math.sin(inputAngle) * speed * dt;
+          scientist.position.z += Math.cos(inputAngle) * speed * dt;
+
+          // Batasi area kampus
+          const distFromCenter = Math.hypot(scientist.position.x, scientist.position.z);
+          if (distFromCenter > 28) {
+            scientist.position.multiplyScalar(28 / distFromCenter);
+          }
+
+          // Rotasi halus karakter ke arah jalan
+          const targetRot = inputAngle;
+          scientist.rotation.y = targetRot;
+
+          // Animasi langkah kaki & memantul lucu
+          const swing = Math.sin(elapsed * (keys['shift'] ? 16 : 11)) * 0.45;
+          legL.rotation.x = swing;
+          legR.rotation.x = -swing;
+          coat.position.y = 0.85 + Math.abs(Math.sin(elapsed * 11)) * 0.06;
+          head.position.y = 1.75 + Math.abs(Math.sin(elapsed * 11)) * 0.06;
+        } else {
+          legL.rotation.x = 0;
+          legR.rotation.x = 0;
+          // Animasi bernapas saat diam (Idle)
+          head.position.y = 1.75 + Math.sin(elapsed * 3) * 0.03;
+        }
+
+        // Cek jarak ke pintu gedung
+        activeZone = null;
+        for (const z of doorZones) {
+          if (scientist.position.distanceTo(z.pos) < 2.3) {
+            activeZone = z;
+            break;
+          }
+        }
+
+        if (activeZone) {
+          promptEl.style.display = 'flex';
+          promptText.textContent = `Masuk ke ${activeZone.name}`;
+        } else {
+          promptEl.style.display = 'none';
+        }
+
+        // Kamera Third-Person Follow-Rotate
+        const camDist = 11.5;
+        const camHeight = 7.2;
+        const targetCamX = scientist.position.x + Math.sin(camYaw) * camDist;
+        const targetCamZ = scientist.position.z + Math.cos(camYaw) * camDist;
+
+        camera.position.lerp(new THREE.Vector3(targetCamX, camHeight, targetCamZ), 0.12);
+        camera.lookAt(scientist.position.x, 1.5, scientist.position.z);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
